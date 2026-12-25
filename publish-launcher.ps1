@@ -1,15 +1,15 @@
 ﻿param(
     [Parameter(Mandatory = $true)][string]$Repository,
-    [string]$Tag = 'launcher-0.2.0',
-    [string]$Version = '0.2.0',
-    [string]$Exe = 'dist\Gomazing 8.0.exe',
-    [string]$Setup = 'dist\Gomazing-8.0-Setup.exe',
-    [string]$ExeName = 'Gomazing-8.0.exe',
+    [string]$Tag = 'launcher-0.2.1',
+    [string]$Version = '0.2.1',
+    [string]$Exe = 'dist\Sergevsk Online.exe',
+    [string]$Setup = 'dist\Sergevsk-Online-Setup.exe',
+    [string]$ExeName = 'Sergevsk-Online.exe',
     [string]$UpdatesFile = 'обновления.txt',
     [string]$Branch = 'main',
     [string]$GameVersion = '',
     [string]$Title = '',
-    [string]$Notes = 'Gomazing 8.0 launcher',
+    [string]$Notes = 'Sergevsk Online launcher',
     [switch]$Clobber,
     [switch]$SkipUpload
 )
@@ -29,7 +29,7 @@ function Invoke-Gh {
 
 if ($Repository -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') { throw 'Repository must be owner/repo.' }
 if ($Tag -notmatch '^[A-Za-z0-9._-]+$') { throw 'Invalid tag.' }
-if ($Version -notmatch '^[0-9]+(\.[0-9]+){0,2}$') { throw 'Version must look like 0.2.0.' }
+if ($Version -notmatch '^[0-9]+(\.[0-9]+){0,2}$') { throw 'Version must look like 0.2.1.' }
 if ($ExeName -notmatch '^[A-Za-z0-9._-]+$') { throw 'Invalid asset name.' }
 
 $exePath = (Resolve-Path -LiteralPath $Exe).Path
@@ -39,19 +39,15 @@ $exeAsset = Join-Path $outDir $ExeName
 Copy-Item -LiteralPath $exePath -Destination $exeAsset -Force
 $assets = @($exeAsset)
 $setupAsset = $null
-if (Test-Path -LiteralPath $Setup) {
-    $setupAsset = (Resolve-Path -LiteralPath $Setup).Path
-    $assets += $setupAsset
-} else {
-    Write-Warning "Setup not found: $Setup (uploading only $ExeName)."
-}
+$setupAsset = (Resolve-Path -LiteralPath $Setup).Path
+$assets += $setupAsset
 
 if (-not $SkipUpload) {
     if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'GitHub CLI (gh) is required. Install it and run gh auth login.' }
     $exists = (Invoke-Gh -Arguments @('release', 'view', $Tag, '--repo', $Repository) -Quiet) -eq 0
     if (-not $exists) {
-        $releaseTitle = if ($Title) { $Title } else { "Gomazing launcher $Version" }
-        $code = Invoke-Gh -Arguments @('release', 'create', $Tag, '--repo', $Repository, '--title', $releaseTitle, '--notes', $Notes)
+        $releaseTitle = if ($Title) { $Title } else { "Sergevsk Online launcher $Version" }
+        $code = Invoke-Gh -Arguments @('release', 'create', $Tag, '--repo', $Repository, '--title', $releaseTitle, '--notes', $Notes, '--draft', '--prerelease')
         if ($code -ne 0) { throw 'gh release create failed.' }
     }
     foreach ($asset in $assets) {
@@ -65,6 +61,25 @@ if (-not $SkipUpload) {
             Write-Host "Upload of $name failed, retrying..."
             Start-Sleep -Seconds (5 * $attempt)
         }
+    }
+    $release = & gh release view $Tag --repo $Repository --json assets
+    if ($LASTEXITCODE) { throw 'Could not verify uploaded release assets.' }
+    $uploaded = ($release | ConvertFrom-Json).assets
+    foreach ($asset in $assets) {
+        $local = Get-Item -LiteralPath $asset
+        $remote = $uploaded | Where-Object name -CEQ $local.Name
+        $digest = 'sha256:' + (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash
+        if ($remote.state -ne 'uploaded' -or $remote.size -ne $local.Length -or $remote.digest -ne $digest) {
+            throw "Uploaded asset does not match local file: $($local.Name)"
+        }
+    }
+    $code = Invoke-Gh -Arguments @('release', 'edit', $Tag, '--repo', $Repository, '--draft=false', '--prerelease')
+    if ($code -ne 0) { throw 'Could not publish the launcher release.' }
+    foreach ($asset in $assets) {
+        $name = [IO.Path]::GetFileName($asset)
+        $public = "https://github.com/$Repository/releases/download/$Tag/$name"
+        & curl.exe --fail --silent --show-error --location --head --retry 4 --max-time 60 --output NUL $public
+        if ($LASTEXITCODE) { throw "Public download unavailable: $name" }
     }
 }
 

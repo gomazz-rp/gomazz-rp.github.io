@@ -1,22 +1,23 @@
-#define MyAppName "Gomazing 8.0"
-#define MyAppVersion "0.2.0"
-#define MyAppPublisher "Gomazing"
-#define MyAppExeName "Gomazing 8.0.exe"
+#define MyAppName "Sergevsk Online"
+#define MyAppVersion "0.2.1"
+#define MyAppPublisher "Sergevsk Online"
+#define MyAppExeName "Sergevsk Online.exe"
+#define LegacyExeName "Gomazing 8.0.exe"
 
 [Setup]
 AppId={{B7D2C4A1-5F0E-4B2A-9C8D-3E6A1F7B9C20}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-VersionInfoVersion=0.2.0.0
-DefaultDirName={localappdata}\Programs\Gomazing
+VersionInfoVersion=0.2.1.0
+DefaultDirName={localappdata}\Programs\Sergevsk Online
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
 OutputDir=..\dist
-OutputBaseFilename=Gomazing-8.0-Setup
+OutputBaseFilename=Sergevsk-Online-Setup
 SetupIconFile=..\Launcher\Assets\logo.ico
-UninstallDisplayIcon={app}\{#MyAppExeName}
+UninstallDisplayIcon={app}\{code:InstalledExe}
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -32,11 +33,20 @@ Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "desktopicon"; Description: "Создать ярлык на рабочем столе"; GroupDescription: "Дополнительные ярлыки:"; Flags: unchecked
 
 [Files]
-Source: "..\dist\{#MyAppExeName}"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\{#MyAppExeName}"; DestDir: "{app}"; DestName: "{code:InstalledExe}"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{autoprograms}\{#MyAppName}"; Filename: "{app}\{code:InstalledExe}"
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{code:InstalledExe}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "Запустить {#MyAppName}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{code:InstalledExe}"; Description: "Запустить {#MyAppName}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+function InstalledExe(Param: String): String;
+begin
+  if FileExists(ExpandConstant('{app}\{#LegacyExeName}')) then
+    Result := '{#LegacyExeName}'
+  else
+    Result := '{#MyAppExeName}';
+end;

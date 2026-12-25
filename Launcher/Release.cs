@@ -40,6 +40,57 @@ public static class Release
         return Backoff(failures);
     }
 
+    internal static async Task FetchRange(ReleasePart part, long offset, long count, Stream target,
+        Action<long> progress, CancellationToken token, HttpClient? client)
+    {
+        long end = offset + count - 1;
+        var uri = Validate(part.Url);
+        long start = target.Position;
+        for (int attempt = 1; ; attempt++)
+        {
+            token.ThrowIfCancellationRequested();
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+                request.Headers.Range = new RangeHeaderValue(offset, end);
+                using var response = await (client ?? Client).SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
+                if (Transient(response.StatusCode))
+                {
+                    if (attempt == MaxAttempts) throw new DownloadException(LimitMessage(response.StatusCode));
+                    await Task.Delay(Wait(response, attempt), token);
+                    continue;
+                }
+                var range = response.Content.Headers.ContentRange;
+                if (response.StatusCode != HttpStatusCode.PartialContent || range?.Unit != "bytes" ||
+                    range.From != offset || range.To != end || range.Length != part.Bytes)
+                    throw new DownloadException("GitHub вернул неверный диапазон архива.");
+
+                using var source = await response.Content.ReadAsStreamAsync(token);
+                byte[] buffer = new byte[128 * 1024];
+                long done = 0;
+                while (done < count)
+                {
+                    using var read = CancellationTokenSource.CreateLinkedTokenSource(token);
+                    read.CancelAfter(TimeSpan.FromMinutes(2));
+                    int n = await source.ReadAsync(buffer.AsMemory(0, (int)Math.Min(buffer.Length, count - done)), read.Token);
+                    if (n == 0) throw new EndOfStreamException("Загрузка диапазона прервалась.");
+                    await target.WriteAsync(buffer.AsMemory(0, n), token);
+                    done += n;
+                    progress(done);
+                }
+                return;
+            }
+            catch (Exception ex) when (!token.IsCancellationRequested &&
+                ex is HttpRequestException or HttpIOException or EndOfStreamException or OperationCanceledException)
+            {
+                if (attempt == MaxAttempts) throw new DownloadException("Не удалось скачать диапазон архива.", ex);
+                target.SetLength(start);
+                target.Position = start;
+                await Task.Delay(Backoff(attempt), token);
+            }
+        }
+    }
+
     static void Truncate(string path, long length)
     {
         if (!File.Exists(path)) return;

@@ -83,11 +83,11 @@ public static class Game
 
     public static string? Locate(string path)
     {
-        if (Installed(path)) return path;
-        foreach (var name in new[] { "GoMazing", "gomazing sell" })
+        if (Installed(path) || ReadVersion(path) != null) return path;
+        foreach (var name in new[] { "Sergevsk Online", "GoMazing", "gomazing sell" })
         {
             string child = Path.Combine(path, name);
-            if (Installed(child)) return child;
+            if (Installed(child) || ReadVersion(child) != null) return child;
         }
         return null;
     }
