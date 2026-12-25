@@ -14,6 +14,17 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 
+function Invoke-Gh {
+    param([string[]]$Arguments, [switch]$Quiet)
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        if ($Quiet) { & gh @Arguments 2>&1 | Out-Null }
+        else { & gh @Arguments 2>&1 | ForEach-Object { Write-Host $_ } }
+        return $LASTEXITCODE
+    } finally { $ErrorActionPreference = $previous }
+}
+
 if ($Repository -notmatch '^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$') { throw 'Repository must be owner/repo.' }
 if ($Tag -notmatch '^[A-Za-z0-9._-]+$') { throw 'Invalid tag.' }
 if ($Name -notmatch '^[A-Za-z0-9._-]+$') { throw 'Invalid asset name.' }
@@ -78,11 +89,11 @@ if ($wholeHex -ne ([string]$config.Sha256).ToUpperInvariant()) {
 
 if (-not $SkipUpload) {
     if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'GitHub CLI (gh) is required. Install it and run gh auth login.' }
-    & gh release view $Tag --repo $Repository 2>&1 | Out-Null
-    if ($LASTEXITCODE -ne 0) {
+    $exists = (Invoke-Gh -Arguments @('release', 'view', $Tag, '--repo', $Repository) -Quiet) -eq 0
+    if (-not $exists) {
         $releaseTitle = if ($Title) { $Title } else { "Gomazing $Tag" }
-        & gh release create $Tag --repo $Repository --title $releaseTitle --notes $Notes
-        if ($LASTEXITCODE -ne 0) { throw 'gh release create failed.' }
+        $code = Invoke-Gh -Arguments @('release', 'create', $Tag, '--repo', $Repository, '--title', $releaseTitle, '--notes', $Notes)
+        if ($code -ne 0) { throw 'gh release create failed.' }
     }
     foreach ($part in $parts) {
         $partName = [System.IO.Path]::GetFileName(([uri]$part.Url).AbsolutePath)
@@ -90,8 +101,8 @@ if (-not $SkipUpload) {
         for ($attempt = 1; $attempt -le 3; $attempt++) {
             $arguments = @('release', 'upload', $Tag, $partPath, '--repo', $Repository)
             if ($Clobber) { $arguments += '--clobber' }
-            & gh @arguments
-            if ($LASTEXITCODE -eq 0) { break }
+            $code = Invoke-Gh -Arguments $arguments
+            if ($code -eq 0) { break }
             if ($attempt -eq 3) { throw "Failed to upload $partName." }
             Write-Host "Upload of $partName failed, retrying..."
             Start-Sleep -Seconds (5 * $attempt)
