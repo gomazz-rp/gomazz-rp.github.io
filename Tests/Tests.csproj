@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../Launcher/Game.cs;../Launcher/Installer.cs;../Launcher/Release.cs;../Launcher/Live.cs" />
+    <None Include="../Launcher/server.json" CopyToOutputDirectory="Always" />
+    <Compile Include="../Launcher/Integrity.cs" />
+    <EmbeddedResource Include="../Launcher/Assets/files.gz" LogicalName="Gomazing.Files" />
+  </ItemGroup>
+</Project>

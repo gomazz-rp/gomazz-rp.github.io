@@ -1,0 +1,271 @@
+using GoMazing;
+using System.Security.Cryptography;
+using System.IO.Compression;
+using System.Net;
+using System.Net.Http.Headers;
+
+var server = Server.Load();
+var root = Directory.CreateTempSubdirectory("GoMazingTest-").FullName;
+try
+{
+    await TestSuite.Run(root, server);
+    if (args is ["--release-check", var original])
+    {
+        await TestSuite.ReleaseCheck(root, server, original);
+    }
+    else if (args.Length != 0)
+    {
+        var path = await new Installer(server, new MonitorProgress()).Install(root, args[0], default);
+        Console.WriteLine($"Starter: {Game.Installed(path)}, files: {Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories).Count()}");
+        Console.WriteLine(string.Join(' ', Game.Command(server, new("Nick_Name",path)).ArgumentList));
+        using var z = ZipFile.OpenRead(args[0]);
+        foreach (var e in z.Entries.Where(x => x.Name.Length != 0))
+        {
+            var actual = new FileInfo(Path.Combine(path, e.FullName[(e.FullName.IndexOf('/')+1)..]));
+            if (!actual.Exists || actual.Length != e.Length) throw new Exception(e.FullName);
+        }
+        Console.WriteLine("All extracted paths and sizes match the original archive.");
+        var report = Integrity.Verify(path, server, new MonitorProgress(), default);
+        Console.WriteLine(report.Summary);
+        if (!report.Clean) throw new Exception("Verification failed");
+    }
+}
+finally { Directory.Delete(root, true); }
+
+static class TestSuite
+{
+    public static async Task ReleaseCheck(string root, Server server, string original)
+    {
+        if (server.Parts.Length == 0) throw new InvalidDataException("В server.json не указаны части релиза.");
+        using var local = File.OpenRead(original);
+        Check(local.Length == server.ArchiveBytes);
+        var partial = Path.Combine(root, "probe.part");
+        long start = 0;
+        for (int pass = 0; pass < 2; pass++)
+        {
+            using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(45));
+            bool resumed = false;
+            try
+            {
+                await Release.Fetch(server,partial,(stage,done,total) =>
+                {
+                    if (stage != "Загрузка") return;
+                    if (done == start) resumed = true;
+                    if (done >= start + 1048576) stop.Cancel();
+                }, stop.Token);
+            }
+            catch (OperationCanceledException) when (stop.IsCancellationRequested) { }
+            var actual = File.ReadAllBytes(partial);
+            Check(resumed && actual.Length >= start + 1048576);
+            byte[] expected = new byte[actual.Length];
+            local.Position = 0;
+            local.ReadExactly(expected);
+            Check(expected.SequenceEqual(actual));
+            Console.WriteLine($"Release download from {start} to {actual.Length} matches ZIP");
+            start = actual.Length;
+        }
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        foreach (var offset in new[] { 0L, local.Length - 65536 })
+        {
+            long partStart = 0;
+            ReleasePart part = server.Parts[0];
+            foreach (var p in server.Parts)
+            {
+                if (offset < partStart + p.Bytes) { part = p; break; }
+                partStart += p.Bytes;
+            }
+            long within = offset - partStart;
+            int len = (int)Math.Min(65536, part.Bytes - within);
+            using var request = new HttpRequestMessage(HttpMethod.Get, part.Url);
+            request.Headers.Range = new RangeHeaderValue(within, within + len - 1);
+            using var response = await client.SendAsync(request,HttpCompletionOption.ResponseHeadersRead);
+            Check(response.StatusCode == HttpStatusCode.PartialContent && response.Content.Headers.ContentRange?.From == within &&
+                response.Content.Headers.ContentRange?.Length == part.Bytes);
+            using var remote = await response.Content.ReadAsStreamAsync();
+            var actual = new byte[len];
+            await remote.ReadExactlyAsync(actual);
+            byte[] expected = new byte[len];
+            local.Position = offset;
+            local.ReadExactly(expected);
+            Check(expected.SequenceEqual(actual));
+            Console.WriteLine($"Release range at {offset} matches ZIP");
+        }
+    }
+
+    static (ReleasePart[] Parts, Dictionary<string, byte[]> Map) Split(byte[] archive, string assetUrl, int chunk)
+    {
+        var parts = new List<ReleasePart>();
+        var map = new Dictionary<string, byte[]>();
+        string asset = assetUrl.Split('/')[^1];
+        for (int i = 0, n = 1; i < archive.Length; i += chunk, n++)
+        {
+            byte[] slice = archive[i..Math.Min(i + chunk, archive.Length)];
+            string name = $"{asset}.part{n}";
+            parts.Add(new($"{assetUrl}.part{n}", slice.Length, Convert.ToHexString(SHA256.HashData(slice))));
+            map[name] = slice;
+        }
+        return ([.. parts], map);
+    }
+
+    static HttpResponseMessage Serve(HttpRequestMessage req, Dictionary<string, byte[]> map, bool ignoreRange = false)
+    {
+        byte[] data = map[req.RequestUri!.Segments[^1]];
+        long from = 0;
+        if (!ignoreRange && req.Headers.Range?.Ranges.Single().From is long start) from = start;
+        if (from > 0)
+        {
+            var content = new ByteArrayContent(data[(int)from..]);
+            content.Headers.ContentRange = new ContentRangeHeaderValue(from, data.Length - 1, data.Length);
+            return new HttpResponseMessage(HttpStatusCode.PartialContent) { Content = content };
+        }
+        return new HttpResponseMessage(HttpStatusCode.OK) { Content = new ByteArrayContent(data) };
+    }
+
+    static int checks;
+    static void Check(bool success)
+    {
+        if (!success) throw new Exception($"Test {checks+1} failed");
+        checks++;
+    }
+
+    static async Task Reject<T>(Func<Task> run) where T:Exception
+    {
+        try { await run(); }
+        catch (T) { checks++; return; }
+        throw new Exception($"Expected {typeof(T)}");
+    }
+
+    public static async Task Run(string root, Server s)
+    {
+        Check(Game.ValidNick("Misha_Smirnov"));
+        var rate = new Rate();
+        Check(rate.Measure(new Transfer("Загрузка",5000000000,10000000000),0)==0);
+        Check(rate.Measure(new Transfer("Загрузка",5010000000,10000000000),2)==5000000);
+        Check(rate.Measure(new Transfer("Загрузка",5010000000,10000000000),9)==0);
+        Check(rate.Measure(new Transfer("Распаковка",0,20000000000),10)==0);
+        Check(Rate.Clock(3661)=="01:01:01");
+        Check(!Game.ValidNick("Misha & echo") && !Game.ValidNick("Ник") && !Game.ValidNick("") && !Game.ValidNick(new string('a',25)));
+        foreach (var u in new[] { s.Discord,s.Telegram,s.Developer }) Check(Server.Social(u).Scheme=="https");
+        Check(Live.Parse("unavailable","demo").Count == 0);
+        var feed = Live.Parse("data-post=\"demo/12\" class=\"tgme_widget_message_text js-message_text\" >Here &amp; <b>now</b></div>", "demo");
+        Check(feed.Count == 1 && feed[0].Text == "Here & now" && feed[0].Link.AbsoluteUri == "https://t.me/demo/12");
+        string work = Directory.CreateDirectory(Path.Combine(root,"test files")).FullName;
+        string zip = Path.Combine(work,"mock.zip"), part = Path.Combine(work,"download.part");
+        string asset = "https://github.com/gomazz-rp/gomazing/releases/download/game-8.0/gomazing-8.0.zip";
+        Check(Release.Validate(asset + ".part1").AbsoluteUri == asset + ".part1");
+        await Reject<InvalidDataException>(() => Task.FromResult(Release.Validate("https://test.example/?id=123")));
+        await Reject<InvalidDataException>(() => Task.FromResult(Release.Validate("https://github.com/gomazz-rp/gomazing/archive/refs/tags/game-8.0.zip")));
+        byte[] data = [1,2,3,4,5,6];
+        using (var z = ZipFile.Open(zip,ZipArchiveMode.Create))
+        {
+            using (var stream = z.CreateEntry("nested/"+Game.Starter).Open()) stream.Write(data);
+            using (var stream = z.CreateEntry("nested/assets/файл.dat").Open()) stream.Write(data);
+        }
+        var archive = File.ReadAllBytes(zip);
+        var (parts, map) = Split(archive, asset, (archive.Length + 2) / 3);
+        var mock = s with { Parts = parts, ArchiveBytes = archive.Length, UnpackedBytes = 12, Sha256 = Convert.ToHexString(SHA256.HashData(archive)) };
+        int calls = 0;
+        using (var fake = new HttpClient(new Handler(req => { calls++; return Serve(req, map); })))
+        {
+            await Release.Fetch(mock, part, (_,_,_) => {}, default, fake);
+            Check(parts.Length == 3 && calls == 3 && File.ReadAllBytes(part).SequenceEqual(archive));
+        }
+        int resumedCalls = 0;
+        File.WriteAllBytes(part, archive[..((int)parts[0].Bytes + 1)]);
+        using (var fake = new HttpClient(new Handler(req =>
+        {
+            resumedCalls++;
+            if (req.RequestUri!.AbsolutePath.EndsWith(".part1")) throw new Exception("Part 1 must be skipped");
+            if (req.RequestUri!.AbsolutePath.EndsWith(".part2")) Check(req.Headers.Range?.Ranges.Single().From == 1);
+            return Serve(req, map);
+        })))
+        {
+            await Release.Fetch(mock, part, (_,_,_) => {}, default, fake);
+            Check(resumedCalls == 2 && File.ReadAllBytes(part).SequenceEqual(archive));
+        }
+        File.WriteAllBytes(part, archive[..1]);
+        using (var fake = new HttpClient(new Handler(req => Serve(req, map, ignoreRange: true))))
+        {
+            await Release.Fetch(mock, part, (_,_,_) => {}, default, fake);
+            Check(File.ReadAllBytes(part).SequenceEqual(archive));
+        }
+        File.Delete(part);
+        int tries = 0;
+        using (var fake = new HttpClient(new Handler(req => ++tries == 1
+            ? new HttpResponseMessage(HttpStatusCode.TooManyRequests) { Headers = { RetryAfter = new RetryConditionHeaderValue(TimeSpan.FromSeconds(1)) } }
+            : Serve(req, map))))
+        {
+            int delayed = 0;
+            await Release.Fetch(mock, part, (_,_,_) => {}, default, fake, (_, _) => { delayed++; return Task.CompletedTask; });
+            Check(tries == 4 && delayed == 1 && File.ReadAllBytes(part).SequenceEqual(archive));
+        }
+        File.Delete(part);
+        var badMap = map.ToDictionary(p => p.Key, p => (byte[])p.Value.Clone());
+        badMap["gomazing-8.0.zip.part1"][0] ^= 0xFF;
+        using (var fake = new HttpClient(new Handler(req => Serve(req, badMap))))
+        {
+            await Reject<InvalidDataException>(() => Release.Fetch(mock, part, (_,_,_) => {}, default, fake, (_, _) => Task.CompletedTask));
+            Check(new FileInfo(part).Length == 0);
+        }
+        var wrong = mock with { Parts = [new(mock.Parts[0].Url, 999999, mock.Parts[0].Sha256)] };
+        using (var fake = new HttpClient(new Handler(req => Serve(req, map))))
+        {
+            await Reject<InvalidDataException>(() => Release.Fetch(wrong, Path.Combine(work, "wrong.part"), (_,_,_) => {}, default, fake));
+            await Reject<DownloadException>(() => Release.Fetch(mock, Path.Combine(work, "missing.part"), (_,_,_) => {}, default,
+                new HttpClient(new Handler(_ => new HttpResponseMessage(HttpStatusCode.NotFound)))));
+        }
+        var progress = new Progress<Transfer>();
+        using var catalog = new MemoryStream();
+        using (var writer = new BinaryWriter(new GZipStream(catalog,CompressionLevel.Fastest,true)))
+        {
+            writer.Write(mock.Sha256);
+            writer.Write(3);
+            foreach (var name in new[] {"good.dat","edited.dat","missing.dat"})
+            {
+                writer.Write(name);
+                writer.Write((long)data.Length);
+                writer.Write(SHA256.HashData(data));
+            }
+        }
+        catalog.Position=0;
+        File.WriteAllBytes(Path.Combine(work,"good.dat"),data);
+        File.WriteAllBytes(Path.Combine(work,"edited.dat"),[1,2,3,4,5,7]);
+        var report = Integrity.VerifyCatalog(catalog,work,mock with { UnpackedBytes = 18 },progress,default);
+        Check(report.Changed.Single()=="edited.dat" && report.Missing.Single()=="missing.dat" && report.Unreadable.Count==0);
+        Check(File.ReadAllBytes(Path.Combine(work,"edited.dat")).Last()==7 && !File.Exists(Path.Combine(work,"missing.dat")));
+        Check(File.ReadAllText(report.Save(work)).Contains("edited.dat"));
+        await Reject<OperationCanceledException>(() => new Installer(mock,progress).Install(work,zip,new CancellationToken(true)));
+        await Reject<InvalidDataException>(() => new Installer(mock with { Sha256 = new string('0',64) },progress).Install(work,zip,default));
+        Check(File.Exists(zip));
+        string path = await new Installer(mock,progress).Install(work,zip,default);
+        Check(File.Exists(Path.Combine(path,"assets","файл.dat")) && Game.Locate(work) == path);
+        await Reject<IOException>(() => new Installer(mock,progress).Install(work,zip,default));
+        var command = Game.Command(s, new Profile("Nick_Name",path));
+        Check(command.WorkingDirectory == path && command.FileName == Path.Combine(path,"gmzstarter_r.exe") &&
+            string.Join(' ',command.ArgumentList) == "-amazing -c -h 195.18.27.226 -p 3392 -n Nick_Name");
+        var other = Directory.CreateDirectory(Path.Combine(work,"bad")).FullName;
+        using (var z = ZipFile.Open(zip,ZipArchiveMode.Update)) z.CreateEntry("nested/../outside.txt");
+        archive = File.ReadAllBytes(zip);
+        mock = mock with { ArchiveBytes=archive.Length, Sha256=Convert.ToHexString(SHA256.HashData(archive)) };
+        await Reject<InvalidDataException>(() => new Installer(mock,progress).Install(other,zip,default));
+        Check(!Directory.EnumerateFileSystemEntries(other).Any());
+        Console.WriteLine($"{checks} checks passed");
+    }
+}
+
+class Handler(Func<HttpRequestMessage,HttpResponseMessage> respond) : HttpMessageHandler
+{
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken token)
+        => Task.FromResult(respond(req));
+}
+
+class MonitorProgress : IProgress<Transfer>
+{
+    int step = -1;
+    public void Report(Transfer t)
+    {
+        if ((int)t.Percent / 10 == step) return;
+        step = (int)t.Percent / 10;
+        Console.WriteLine($"{t.Stage} {t.Percent:0}%");
+    }
+}

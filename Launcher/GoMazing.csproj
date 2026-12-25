@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Gomazing 8.0</AssemblyName>
+    <RootNamespace>GoMazing</RootNamespace>
+    <Version>0.1.0-beta</Version>
+    <InformationalVersion>0.1 beta</InformationalVersion>
+    <ApplicationIcon Condition="Exists('Assets\logo.ico')">Assets\logo.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\*.png" />
+    <InternalsVisibleTo Include="UiTests" />
+    <EmbeddedResource Include="server.json" />
+    <EmbeddedResource Include="Assets\files.gz" LogicalName="Gomazing.Files" />
+    <None Update="server.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />
+    <Using Include="System.IO" />
+    <Using Include="System.Net.Http" />
+  </ItemGroup>
+</Project>
