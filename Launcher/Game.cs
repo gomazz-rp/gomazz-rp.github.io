@@ -6,8 +6,8 @@ namespace GoMazing;
 
 public sealed record ReleasePart(string Url, long Bytes, string Sha256);
 
-public sealed record Server(string Host, int Port, ReleasePart[] Parts, string Telegram,
-    string Discord, string Developer, string Website, long ArchiveBytes, long UnpackedBytes, string Sha256)
+public sealed record Server(string Host, int Port, ReleasePart[] Parts, string Updates, string GameVersion,
+    string Telegram, string Discord, string Developer, string Website, long ArchiveBytes, long UnpackedBytes, string Sha256)
 {
     public static Server Load()
     {
@@ -29,7 +29,11 @@ public sealed record Server(string Host, int Port, ReleasePart[] Parts, string T
         }
         if (parts.Length > 0 && total != s.ArchiveBytes)
             throw new InvalidDataException("Сумма размеров частей архива не совпадает с ArchiveBytes в server.json.");
-        return s with { Parts = parts };
+        string updates = s.Updates ?? "";
+        if (updates.Length > 0) GoMazing.Updates.ValidateFeed(updates);
+        string gameVersion = string.IsNullOrWhiteSpace(s.GameVersion) ? "0" : s.GameVersion.Trim();
+        GoMazing.Updates.ParseVersion(gameVersion);
+        return s with { Parts = parts, Updates = updates, GameVersion = gameVersion };
     }
 
     public static Uri Social(string url)
@@ -41,7 +45,7 @@ public sealed record Server(string Host, int Port, ReleasePart[] Parts, string T
     }
 }
 
-public record Profile(string Nick = "", string Folder = "", bool Motion = true)
+public record Profile(string Nick = "", string Folder = "", bool Motion = true, bool Snow = true)
 {
     public static readonly string Settings = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GoMazingLauncher", "profile.json");
@@ -49,8 +53,10 @@ public record Profile(string Nick = "", string Folder = "", bool Motion = true)
     public static Profile Read(string path)
     {
         if (!File.Exists(path)) return new();
-        var p = JsonSerializer.Deserialize<Profile>(File.ReadAllText(path));
-        return p is { Nick: not null, Folder: not null } ? p : throw new InvalidDataException("Не удалось прочитать профиль.");
+        string json = File.ReadAllText(path);
+        var p = JsonSerializer.Deserialize<Profile>(json);
+        if (p is not { Nick: not null, Folder: not null }) throw new InvalidDataException("Не удалось прочитать профиль.");
+        return json.Contains("\"Snow\"", StringComparison.Ordinal) ? p : p with { Snow = true };
     }
 
     public void Save(string path)
@@ -69,6 +75,7 @@ public record Profile(string Nick = "", string Folder = "", bool Motion = true)
 public static class Game
 {
     public const string Starter = "gmzstarter_r.exe";
+    public const string VersionFile = ".gomazing-version";
     public static bool ValidNick(string nick) => Regex.IsMatch(nick, @"\A[A-Za-z0-9_]{1,24}\z");
 
     public static bool Installed(string? path) => !string.IsNullOrWhiteSpace(path)
@@ -83,6 +90,14 @@ public static class Game
             if (Installed(child)) return child;
         }
         return null;
+    }
+
+    public static string? ReadVersion(string? folder)
+    {
+        if (string.IsNullOrWhiteSpace(folder)) return null;
+        string file = Path.Combine(folder, VersionFile);
+        try { return File.Exists(file) ? File.ReadAllText(file).Trim() : null; }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return null; }
     }
 
     public static ProcessStartInfo Command(Server server, Profile player)

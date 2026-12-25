@@ -57,22 +57,39 @@ public sealed class Installer(Server server, IProgress<Transfer> progress)
             throw new IOException($"Освободите место на диске {drive.Name} Для установки нужно около {Transfer.Size(bytes + 268435456)}.");
     }
 
-    public async Task<string> Install(string parent, string? local, CancellationToken token)
+    public Task<string> Install(string parent, string? local, CancellationToken token)
     {
         var destination = Path.Combine(parent, "GoMazing");
         if (Directory.Exists(destination) || File.Exists(destination))
             throw new IOException($"Папка {destination} уже существует. Выберите другую папку или укажите установленную игру.");
+        return InstallCore(parent, destination, local, false, token);
+    }
+
+    public Task<string> Update(string folder, string? local, CancellationToken token)
+    {
+        if (!Directory.Exists(folder))
+            throw new DirectoryNotFoundException($"Папка игры {folder} не найдена.");
+        string full = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
+        string parent = Path.GetDirectoryName(full) ?? throw new IOException("Не удалось определить папку для обновления.");
+        return InstallCore(parent, full, local, true, token);
+    }
+
+    async Task<string> InstallCore(string parent, string destination, string? local, bool replace, CancellationToken token)
+    {
         string file = local ?? Path.Combine(parent, $".gmz-{server.Sha256[..16]}.part");
         long remaining = local == null ? Math.Max(0, server.ArchiveBytes - (File.Exists(file) ? new FileInfo(file).Length : 0)) : 0;
         CheckSpace(parent, server.UnpackedBytes + remaining);
         if (local == null)
             await Release.Fetch(server, file, Report, token);
 
+        bool done = false;
         try
         {
             using var input = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read, BufferSize);
             Verify(input, token);
-            return Unpack(input, parent, destination, token);
+            string path = Unpack(input, parent, destination, replace, token);
+            done = true;
+            return path;
         }
         catch (InvalidDataException)
         {
@@ -81,7 +98,7 @@ public sealed class Installer(Server server, IProgress<Transfer> progress)
         }
         finally
         {
-            if (local == null && Directory.Exists(destination))
+            if (local == null && done)
             {
                 try { File.Delete(file); } catch (IOException) { }
             }
@@ -107,7 +124,7 @@ public sealed class Installer(Server server, IProgress<Transfer> progress)
         file.Position = 0;
     }
 
-    string Unpack(Stream file, string parent, string destination, CancellationToken token)
+    string Unpack(Stream file, string parent, string destination, bool replace, CancellationToken token)
     {
         using var zip = new ZipArchive(file, ZipArchiveMode.Read, true);
         string[] starters = zip.Entries.Where(e => e.Name.Equals(Game.Starter, StringComparison.OrdinalIgnoreCase))
@@ -152,7 +169,25 @@ public sealed class Installer(Server server, IProgress<Transfer> progress)
             token.ThrowIfCancellationRequested();
             if (!Game.Installed(staging) || done != server.UnpackedBytes)
                 throw new InvalidDataException("Архив не содержит полного клиента игры.");
-            Directory.Move(staging, destination);
+            File.WriteAllText(Path.Combine(staging, Game.VersionFile), server.GameVersion);
+            if (!replace)
+            {
+                Directory.Move(staging, destination);
+                return destination;
+            }
+            string backup = destination + ".old-" + Guid.NewGuid().ToString("N");
+            Directory.Move(destination, backup);
+            try
+            {
+                Directory.Move(staging, destination);
+            }
+            catch
+            {
+                if (!Directory.Exists(destination) && Directory.Exists(backup)) Directory.Move(backup, destination);
+                throw;
+            }
+            try { Directory.Delete(backup, true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
             return destination;
         }
         finally

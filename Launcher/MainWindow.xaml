@@ -16,13 +16,17 @@
        <GradientStop Color="#63102760"/><GradientStop Color="#AA081239" Offset=".68"/><GradientStop Color="#653C438B" Offset="1"/>
       </LinearGradientBrush></Rectangle.Fill>
      </Rectangle>
+     <Canvas x:Name="Snow" IsHitTestVisible="False"/>
     </Grid>
     <Grid Background="#080F30" ClipToBounds="True">
-     <Ellipse Width="655" Height="610" Margin="-137,150,-137,0" VerticalAlignment="Top">
+     <Ellipse x:Name="Orb" Width="655" Height="610" Margin="-137,150,-137,0" VerticalAlignment="Top" RenderTransformOrigin=".5,.5">
       <Ellipse.Fill><RadialGradientBrush><GradientStop Color="#275DC1"/><GradientStop Color="#00173785" Offset="1"/></RadialGradientBrush></Ellipse.Fill>
+      <Ellipse.RenderTransform><ScaleTransform/></Ellipse.RenderTransform>
      </Ellipse>
      <Path Stroke="#184EA1FF" StrokeThickness="1.5" Data="M-50 415 L420 222 M-20 447 L420 266 M-50 521 L420 328 M-50 540 L420 347"/>
-     <Image Source="Assets/driver.png" Width="375" VerticalAlignment="Top" Margin="0,268,0,0" RenderOptions.BitmapScalingMode="HighQuality"/>
+     <Image x:Name="Car" Source="Assets/driver.png" Width="375" VerticalAlignment="Top" Margin="0,268,0,0" RenderOptions.BitmapScalingMode="HighQuality">
+      <Image.RenderTransform><TranslateTransform/></Image.RenderTransform>
+     </Image>
      <Rectangle Height="204" VerticalAlignment="Bottom">
       <Rectangle.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
        <GradientStop Color="#00080F30"/><GradientStop Color="#080F30" Offset=".45"/>
@@ -38,7 +42,7 @@
         <Button Style="{StaticResource Icon}" Foreground="#14224B" Background="#EBF0FA" Content="&#xE72C;" HorizontalAlignment="Right" ToolTip="Обновить онлайн и новости" Click="Reload" x:Name="ReloadButton"/>
        </Grid>
       </Border>
-      <Border Height="70" Margin="0,13,0,0" BorderBrush="#4C75D8" BorderThickness="1" CornerRadius="11" Background="#162B61">
+      <Border x:Name="ServerCard" Height="70" Margin="0,13,0,0" BorderBrush="#4C75D8" BorderThickness="1" CornerRadius="11" Background="#162B61">
        <Grid Margin="16,0">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
          <Grid Width="38" Height="38">
@@ -73,7 +77,7 @@
        </Button>
        <TextBlock x:Name="Elapsed" Visibility="Collapsed" Foreground="#DAE6FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Grid>
-      <TextBlock Text="LAUNCHER  0.1 beta" Foreground="#A1ADD2" HorizontalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
+      <TextBlock Text="LAUNCHER  0.2 beta" Foreground="#A1ADD2" HorizontalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
      </StackPanel>
     </Grid>
     <Grid Grid.Column="1" Margin="26,20,26,22">
@@ -202,6 +206,7 @@
       <TextBlock x:Name="PanelInfo" TextWrapping="Wrap" Foreground="#BCC5D8" Margin="0,14,0,20" LineHeight="22"/>
       <StackPanel x:Name="Preferences">
        <CheckBox x:Name="Motion" Foreground="White" Margin="0,0,0,17" Content="Плавные анимации" Click="ToggleMotion"/>
+      <CheckBox x:Name="SnowCheck" Foreground="White" Margin="0,0,0,17" Content="Снег за окном" Click="ToggleSnow"/>
        <Button x:Name="CheckFiles" Content="Проверить файлы" Click="VerifyFiles" Height="46" Margin="0,0,0,10"/>
        <Button Content="Выбрать папку с игрой" Click="PickExisting" Height="46" Margin="0,0,0,10"/>
       </StackPanel>

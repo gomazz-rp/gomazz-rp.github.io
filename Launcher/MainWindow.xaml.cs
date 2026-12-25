@@ -7,6 +7,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using Microsoft.Win32;
+using Ellipse = System.Windows.Shapes.Ellipse;
 
 namespace GoMazing;
 
@@ -16,7 +17,9 @@ public partial class MainWindow : Window
     Profile player = new();
     CancellationTokenSource? active;
     bool checking;
+    bool updatesBusy;
     bool MotionOn => player.Motion && SystemParameters.ClientAreaAnimation;
+    bool SnowOn => player.Snow && MotionOn;
     bool Installed => Game.Installed(player.Folder);
     static Visibility ShowIf(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
 
@@ -36,6 +39,8 @@ public partial class MainWindow : Window
             player = player with { Folder = dir };
         Nick.Text = player.Nick;
         Motion.IsChecked = player.Motion;
+        SnowCheck.IsChecked = player.Snow;
+        SetupSnow();
         Site.Visibility = ShowIf(!string.IsNullOrWhiteSpace(server.Website));
         Refresh();
         NickState();
@@ -46,6 +51,8 @@ public partial class MainWindow : Window
         WireButtons(this);
         Reveal(Brand, 0);
         Reveal(Form, 90);
+        Reveal(ServerCard, 45);
+        Reveal(Promo, 180);
         BackgroundMotion();
         Reload(sender,e);
     }
@@ -66,6 +73,7 @@ public partial class MainWindow : Window
         ReloadButton.IsEnabled = false;
         await Task.WhenAll(UpdateCount(), UpdatePosts());
         ReloadButton.IsEnabled = true;
+        _ = CheckUpdates();
     }
 
     internal async Task UpdateCount()
@@ -148,12 +156,28 @@ public partial class MainWindow : Window
     void BackgroundMotion()
     {
         if (Zoom == null) return;
-        DoubleAnimation? drift = MotionOn && WindowState == WindowState.Normal
+        bool animate = MotionOn && WindowState == WindowState.Normal;
+        DoubleAnimation? drift = animate
             ? new DoubleAnimation(1, 1.035, TimeSpan.FromSeconds(16))
               { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } }
             : null;
         Zoom.BeginAnimation(ScaleTransform.ScaleXProperty, drift);
         Zoom.BeginAnimation(ScaleTransform.ScaleYProperty, drift);
+        var bob = animate
+            ? new DoubleAnimation(-5, 5, TimeSpan.FromSeconds(4.2))
+              { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } }
+            : null;
+        if (Car.RenderTransform is TranslateTransform car) car.BeginAnimation(TranslateTransform.YProperty, bob);
+        var pulse = animate
+            ? new DoubleAnimation(1, 1.07, TimeSpan.FromSeconds(5.5))
+              { AutoReverse = true, RepeatBehavior = RepeatBehavior.Forever, EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut } }
+            : null;
+        if (Orb.RenderTransform is ScaleTransform orb)
+        {
+            orb.BeginAnimation(ScaleTransform.ScaleXProperty, pulse);
+            orb.BeginAnimation(ScaleTransform.ScaleYProperty, pulse);
+        }
+        ApplySnow();
     }
 
     void OnState(object sender, EventArgs e) => BackgroundMotion();
@@ -162,6 +186,87 @@ public partial class MainWindow : Window
         Store(player with { Motion = Motion.IsChecked == true });
         Motion.IsChecked = player.Motion;
         BackgroundMotion();
+    }
+
+    void ToggleSnow(object sender, RoutedEventArgs e)
+    {
+        Store(player with { Snow = SnowCheck.IsChecked == true });
+        SnowCheck.IsChecked = player.Snow;
+        ApplySnow();
+    }
+
+    sealed class Snowflake
+    {
+        public Ellipse Shape = null!;
+        public double X, Y, Speed, Drift, Phase;
+    }
+
+    readonly List<Snowflake> flakes = [];
+    DispatcherTimer? snowTimer;
+    DateTime snowTick;
+
+    void SetupSnow()
+    {
+        Snow.Children.Clear();
+        flakes.Clear();
+        var random = new Random(2026);
+        for (int i = 0; i < 72; i++)
+        {
+            double size = 1.4 + random.NextDouble() * random.NextDouble() * 5.2;
+            var shape = new Ellipse
+            {
+                Width = size, Height = size, Fill = Brushes.White,
+                Opacity = .22 + random.NextDouble() * .55, IsHitTestVisible = false
+            };
+            Snow.Children.Add(shape);
+            flakes.Add(new Snowflake
+            {
+                Shape = shape,
+                X = random.NextDouble(), Y = random.NextDouble(),
+                Speed = 16 + size * 8 + random.NextDouble() * 14,
+                Drift = 5 + random.NextDouble() * 18,
+                Phase = random.NextDouble() * Math.PI * 2
+            });
+        }
+    }
+
+    void ApplySnow()
+    {
+        bool on = SnowOn && WindowState != WindowState.Minimized;
+        Snow.Visibility = ShowIf(on);
+        if (on)
+        {
+            if (snowTimer != null) return;
+            snowTick = DateTime.UtcNow;
+            snowTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(33) };
+            snowTimer.Tick += (_, _) => TickSnow();
+            snowTimer.Start();
+        }
+        else
+        {
+            snowTimer?.Stop();
+            snowTimer = null;
+        }
+    }
+
+    void TickSnow()
+    {
+        var now = DateTime.UtcNow;
+        double dt = Math.Min(.1, (now - snowTick).TotalSeconds);
+        snowTick = now;
+        double w = Snow.ActualWidth, h = Snow.ActualHeight;
+        if (w <= 0 || h <= 0) return;
+        double t = now.Ticks / (double)TimeSpan.TicksPerSecond;
+        foreach (var f in flakes)
+        {
+            f.Y += (f.Speed * dt) / h;
+            f.X += (Math.Sin(t * .8 + f.Phase) * f.Drift * dt) / w;
+            if (f.Y > 1.04) { f.Y = -.04; f.X = Random.Shared.NextSingle(); }
+            if (f.X < -.05) f.X = 1.05;
+            else if (f.X > 1.05) f.X = -.05;
+            Canvas.SetLeft(f.Shape, f.X * w);
+            Canvas.SetTop(f.Shape, f.Y * h);
+        }
     }
 
     void Refresh()
@@ -309,13 +414,91 @@ public partial class MainWindow : Window
         ClosePanel();
         using var cts = active = new CancellationTokenSource();
         var install = new Installer(source, StartMeter(cts, source.ArchiveBytes));
+        bool installed = false;
         try
         {
             var path = await Task.Run(() => install.Install(parent, local, cts.Token));
-            if (Store(player with { Folder = path })) Feedback.Text = "Игра установлена";
+            if (Store(player with { Folder = path })) { Feedback.Text = "Игра установлена"; installed = true; }
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested) { Feedback.Text = "Установка отменена"; }
         catch (OperationCanceledException) { Error(new IOException("Истекло время ожидания. Повторите загрузку в ту же папку.")); }
+        catch (Exception ex) { Error(ex); }
+        finally { StopMeter(); if (installed) _ = CheckUpdates(); }
+    }
+
+    async Task CheckUpdates()
+    {
+        if (string.IsNullOrWhiteSpace(server.Updates) || updatesBusy || active != null) return;
+        updatesBusy = true;
+        try
+        {
+            var info = await Updates.Fetch(server, CancellationToken.None);
+            if (info is null) return;
+            if (Updates.IsNewer(info.Launcher, Updates.CurrentVersion))
+            {
+                await InstallLauncherUpdate(info);
+                return;
+            }
+            if (Installed)
+            {
+                string current = Game.ReadVersion(player.Folder) ?? server.GameVersion;
+                if (Updates.IsNewer(info.Game, Updates.ParseVersion(current)))
+                    await InstallGameUpdate(info);
+            }
+        }
+        catch (OperationCanceledException) { }
+        catch { }
+        finally { updatesBusy = false; }
+    }
+
+    async Task InstallLauncherUpdate(UpdateInfo info)
+    {
+        if (active != null) return;
+        string process = Environment.ProcessPath ?? "";
+        if (!process.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
+            Path.GetFileName(process).StartsWith("dotnet", StringComparison.OrdinalIgnoreCase)) return;
+        string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GoMazingLauncher", "update");
+        string target = Path.Combine(folder, $"Gomazing-{info.Launcher}.exe");
+        using var cts = active = new CancellationTokenSource();
+        var progress = StartMeter(cts, 1);
+        bool restart = false;
+        try
+        {
+            Directory.CreateDirectory(folder);
+            if (File.Exists(target)) File.Delete(target);
+            Feedback.Text = $"Загрузка обновления лаунчера {info.Launcher}…";
+            await Updates.Download(info.LauncherUri, target, progress, cts.Token);
+            SelfUpdate.Launch(target, process);
+            restart = true;
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested) { Feedback.Text = "Обновление отменено"; }
+        catch (Exception ex) { Error(ex); }
+        finally
+        {
+            StopMeter();
+            if (restart) Application.Current.Shutdown();
+        }
+    }
+
+    async Task InstallGameUpdate(UpdateInfo info)
+    {
+        if (active != null) return;
+        string folder = player.Folder;
+        if (!Game.Installed(folder)) return;
+        Server updated;
+        try { updated = await Updates.FetchManifest(server, info.GameManifestUri, CancellationToken.None); }
+        catch (Exception ex) { Error(ex); return; }
+        using var cts = active = new CancellationTokenSource();
+        var progress = StartMeter(cts, updated.ArchiveBytes);
+        var install = new Installer(updated, progress);
+        try
+        {
+            Feedback.Text = $"Обновление игры до версии {info.Game}…";
+            var path = await Task.Run(() => install.Update(folder, null, cts.Token));
+            if (Store(player with { Folder = path })) Feedback.Text = $"Игра обновлена до версии {updated.GameVersion}";
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested) { Feedback.Text = "Обновление игры отменено"; }
+        catch (OperationCanceledException) { Error(new IOException("Истекло время ожидания. Повторите загрузку.")); }
         catch (Exception ex) { Error(ex); }
         finally { StopMeter(); }
     }

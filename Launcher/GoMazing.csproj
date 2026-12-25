@@ -7,8 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Gomazing 8.0</AssemblyName>
     <RootNamespace>GoMazing</RootNamespace>
-    <Version>0.1.0-beta</Version>
-    <InformationalVersion>0.1 beta</InformationalVersion>
+    <Version>0.2.0</Version>
+    <InformationalVersion>0.2 beta</InformationalVersion>
     <ApplicationIcon Condition="Exists('Assets\logo.ico')">Assets\logo.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>

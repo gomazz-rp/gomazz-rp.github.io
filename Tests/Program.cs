@@ -149,6 +149,11 @@ static class TestSuite
         Check(Live.Parse("unavailable","demo").Count == 0);
         var feed = Live.Parse("data-post=\"demo/12\" class=\"tgme_widget_message_text js-message_text\" >Here &amp; <b>now</b></div>", "demo");
         Check(feed.Count == 1 && feed[0].Text == "Here & now" && feed[0].Link.AbsoluteUri == "https://t.me/demo/12");
+        var update = Updates.Parse("0.2.0\n8.0\nhttps://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/launcher-0.2.0/Gomazing-8.0.exe\nhttps://raw.githubusercontent.com/gomazz-rp/gomazz-rp.github.io/main/game.json");
+        Check(update.Launcher == new Version(0,2,0) && update.Game == new Version(8,0,0) && Updates.IsNewer(update.Launcher, new Version(0,1,0)));
+        Check(Updates.ParseVersion("v8.1") == new Version(8,1,0) && Updates.Normalize(new Version(0,2)) == new Version(0,2,0));
+        await Reject<InvalidDataException>(() => Task.FromResult(Updates.Parse("0.2.0\n8.0\nhttp://bad/launcher.exe\nhttps://raw.githubusercontent.com/a/b")));
+        await Reject<InvalidDataException>(() => Task.FromResult(Updates.ParseVersion("abc")));
         string work = Directory.CreateDirectory(Path.Combine(root,"test files")).FullName;
         string zip = Path.Combine(work,"mock.zip"), part = Path.Combine(work,"download.part");
         string asset = "https://github.com/gomazz-rp/gomazing/releases/download/game-8.0/gomazing-8.0.zip";
@@ -214,6 +219,25 @@ static class TestSuite
             await Reject<DownloadException>(() => Release.Fetch(mock, Path.Combine(work, "missing.part"), (_,_,_) => {}, default,
                 new HttpClient(new Handler(_ => new HttpResponseMessage(HttpStatusCode.NotFound)))));
         }
+        string feedText = "0.2.0\n8.0\nhttps://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/launcher-0.2.0/Gomazing-8.0.exe\nhttps://raw.githubusercontent.com/gomazz-rp/gomazz-rp.github.io/main/game.json";
+        using (var fake = new HttpClient(new Handler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(feedText) })))
+        {
+            var fetched = await Updates.Fetch(mock, default, fake);
+            Check(fetched is not null && fetched.Game == new Version(8,0,0));
+        }
+        string manifestJson = "{\"Version\":\"8.1\",\"ArchiveBytes\":" + archive.Length + ",\"UnpackedBytes\":12,\"Sha256\":\"" + mock.Sha256 +
+            "\",\"Parts\":[" + string.Join(",", parts.Select(p => "{\"Url\":\"" + p.Url + "\",\"Bytes\":" + p.Bytes + ",\"Sha256\":\"" + p.Sha256 + "\"}")) + "]}";
+        using (var fake = new HttpClient(new Handler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(manifestJson) })))
+        {
+            var manifest = await Updates.FetchManifest(mock, new Uri("https://raw.githubusercontent.com/gomazz-rp/gomazz-rp.github.io/main/game.json"), default, fake);
+            Check(manifest.GameVersion == "8.1" && manifest.Parts.Length == parts.Length && manifest.Sha256 == mock.Sha256);
+        }
+        string profileDir = Directory.CreateDirectory(Path.Combine(work, "profile")).FullName;
+        string profilePath = Path.Combine(profileDir, "profile.json");
+        File.WriteAllText(profilePath, "{\"Nick\":\"Old\",\"Folder\":\"C:\\\\game\",\"Motion\":false}");
+        Check(Profile.Read(profilePath).Snow && !Profile.Read(profilePath).Motion);
+        File.WriteAllText(profilePath, "{\"Nick\":\"New\",\"Folder\":\"C:\\\\game\",\"Motion\":true,\"Snow\":false}");
+        Check(!Profile.Read(profilePath).Snow);
         var progress = new Progress<Transfer>();
         using var catalog = new MemoryStream();
         using (var writer = new BinaryWriter(new GZipStream(catalog,CompressionLevel.Fastest,true)))
@@ -238,7 +262,11 @@ static class TestSuite
         await Reject<InvalidDataException>(() => new Installer(mock with { Sha256 = new string('0',64) },progress).Install(work,zip,default));
         Check(File.Exists(zip));
         string path = await new Installer(mock,progress).Install(work,zip,default);
-        Check(File.Exists(Path.Combine(path,"assets","файл.dat")) && Game.Locate(work) == path);
+        Check(File.Exists(Path.Combine(path,"assets","файл.dat")) && Game.Locate(work) == path && Game.ReadVersion(path) == mock.GameVersion);
+        var updated = mock with { GameVersion = "8.1" };
+        string updatedPath = await new Installer(updated,progress).Update(path,zip,default);
+        Check(updatedPath == path && Game.ReadVersion(path) == "8.1" && File.Exists(Path.Combine(path,"assets","файл.dat")));
+        Check(!Directory.EnumerateDirectories(work, "GoMazing.old-*").Any());
         await Reject<IOException>(() => new Installer(mock,progress).Install(work,zip,default));
         var command = Game.Command(s, new Profile("Nick_Name",path));
         Check(command.WorkingDirectory == path && command.FileName == Path.Combine(path,"gmzstarter_r.exe") &&

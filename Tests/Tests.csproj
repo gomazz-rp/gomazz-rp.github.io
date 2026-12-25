@@ -6,7 +6,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="../Launcher/Game.cs;../Launcher/Installer.cs;../Launcher/Release.cs;../Launcher/Live.cs" />
+    <Compile Include="../Launcher/Game.cs;../Launcher/Installer.cs;../Launcher/Release.cs;../Launcher/Updates.cs;../Launcher/Live.cs" />
     <None Include="../Launcher/server.json" CopyToOutputDirectory="Always" />
     <Compile Include="../Launcher/Integrity.cs" />
     <EmbeddedResource Include="../Launcher/Assets/files.gz" LogicalName="Gomazing.Files" />

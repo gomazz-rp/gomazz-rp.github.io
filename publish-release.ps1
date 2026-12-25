@@ -1,4 +1,4 @@
-param(
+﻿param(
     [Parameter(Mandatory = $true)][string]$Zip,
     [Parameter(Mandatory = $true)][string]$Repository,
     [string]$Tag = 'game-8.0',
@@ -8,6 +8,10 @@ param(
     [string]$Server = 'Launcher\server.json',
     [string]$Title = '',
     [string]$Notes = 'Gomazing 8.0 game archive',
+    [string]$GameVersion = '8.0',
+    [string]$Manifest = 'game.json',
+    [string]$UpdatesFile = 'обновления.txt',
+    [string]$Branch = 'main',
     [switch]$Clobber,
     [switch]$SkipUpload
 )
@@ -113,5 +117,28 @@ if (-not $SkipUpload) {
 $partArray = @($parts)
 if ($config.PSObject.Properties['Parts']) { $config.Parts = $partArray }
 else { $config | Add-Member -NotePropertyName Parts -NotePropertyValue $partArray }
+if ($config.PSObject.Properties['GameVersion']) { $config.GameVersion = $GameVersion }
+else { $config | Add-Member -NotePropertyName GameVersion -NotePropertyValue $GameVersion }
 [System.IO.File]::WriteAllText($configPath, ($config | ConvertTo-Json -Depth 5), [Text.UTF8Encoding]::new($false))
-Write-Host "Updated $Server with $($parts.Count) part(s). Run Manifest and build.ps1 next."
+
+$manifestObject = [ordered]@{
+    Version = $GameVersion
+    ArchiveBytes = $config.ArchiveBytes
+    UnpackedBytes = $config.UnpackedBytes
+    Sha256 = $config.Sha256
+    Parts = $partArray
+}
+$manifestPath = Join-Path $PSScriptRoot $Manifest
+[System.IO.File]::WriteAllText($manifestPath, ($manifestObject | ConvertTo-Json -Depth 6), [Text.UTF8Encoding]::new($false))
+
+$updatesPath = Join-Path $PSScriptRoot $UpdatesFile
+$lines = New-Object System.Collections.Generic.List[string]
+if (Test-Path -LiteralPath $updatesPath) {
+    foreach ($line in [System.IO.File]::ReadAllLines($updatesPath, [Text.Encoding]::UTF8)) { [void]$lines.Add($line) }
+}
+while ($lines.Count -lt 4) { [void]$lines.Add('') }
+$lines[1] = $GameVersion
+$lines[3] = "https://raw.githubusercontent.com/$Repository/$Branch/game.json"
+[System.IO.File]::WriteAllLines($updatesPath, $lines.ToArray(), [Text.UTF8Encoding]::new($false))
+
+Write-Host "Updated $Server with $($parts.Count) part(s), $Manifest and $UpdatesFile. Run Manifest and build.ps1 next."

@@ -1,0 +1,38 @@
+{
+  "Version": "8.0",
+  "ArchiveBytes": 10145493314,
+  "UnpackedBytes": 16689667650,
+  "Sha256": "963A7C1EE58077E5D97C1FAF3C01396A102BCD436D4DABD34F93D5A37FA59815",
+  "Parts": [
+    {
+      "Url": "https://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/game-8.0/gomazing-8.0.zip.part1",
+      "Bytes": 2000000000,
+      "Sha256": "49EBCBAF1EAC5E611A3933F34CE73FAD3A9D06C06B24E376EAA033621C3D576F"
+    },
+    {
+      "Url": "https://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/game-8.0/gomazing-8.0.zip.part2",
+      "Bytes": 2000000000,
+      "Sha256": "DABEB774A21D461F683C6D3224714FD58CF8A86F9FD19B54DE451B16BFF4C168"
+    },
+    {
+      "Url": "https://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/game-8.0/gomazing-8.0.zip.part3",
+      "Bytes": 2000000000,
+      "Sha256": "038D01817969FCCB1837246AE7E9DCA8E539225763C7268487EB15982DE0CE78"
+    },
+    {
+      "Url": "https://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/game-8.0/gomazing-8.0.zip.part4",
+      "Bytes": 2000000000,
+      "Sha256": "D76DD72566700964FCF29D3E0A409B342ABC26246054CC48BF83407853923A39"
+    },
+    {
+      "Url": "https://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/game-8.0/gomazing-8.0.zip.part5",
+      "Bytes": 2000000000,
+      "Sha256": "D8A6EE1966AC49561ADFA52AB5D402673E38B40FE79A4AACDAD4ABC364010941"
+    },
+    {
+      "Url": "https://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/game-8.0/gomazing-8.0.zip.part6",
+      "Bytes": 145493314,
+      "Sha256": "8949A39C23C68E177AED5EAD6EF6CF035730CFD5585D3A4E07B2AC9A465CB441"
+    }
+  ]
+}
