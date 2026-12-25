@@ -1,4 +1,4 @@
-0.2.1
+0.2.0
 8.0
-https://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/launcher-0.2.1/Sergevsk-Online.exe
+https://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/launcher-0.2.0/Gomazing-8.0.exe
 https://raw.githubusercontent.com/gomazz-rp/gomazz-rp.github.io/main/game.json

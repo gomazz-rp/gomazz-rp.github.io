@@ -5,16 +5,13 @@
     <UseWPF>true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyName>Sergevsk Online</AssemblyName>
+    <AssemblyName>Gomazing 8.0</AssemblyName>
     <RootNamespace>GoMazing</RootNamespace>
-    <Version>0.2.1</Version>
-    <InformationalVersion>0.2.1 beta</InformationalVersion>
+    <Version>0.2.0</Version>
+    <InformationalVersion>0.2 beta</InformationalVersion>
     <ApplicationIcon Condition="Exists('Assets\logo.ico')">Assets\logo.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
-    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
-    <EmbeddedResource Include="Assets\ranges.gz" LogicalName="Sergevsk.Ranges" />
-    <EmbeddedResource Include="Assets\logo.ico" LogicalName="Sergevsk.Icon" />
     <Resource Include="Assets\*.png" />
     <InternalsVisibleTo Include="UiTests" />
     <EmbeddedResource Include="server.json" />

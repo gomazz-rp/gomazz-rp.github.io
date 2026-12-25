@@ -59,7 +59,7 @@ public sealed class Installer(Server server, IProgress<Transfer> progress)
 
     public Task<string> Install(string parent, string? local, CancellationToken token)
     {
-        var destination = Path.Combine(parent, "Sergevsk Online");
+        var destination = Path.Combine(parent, "GoMazing");
         if (Directory.Exists(destination) || File.Exists(destination))
             throw new IOException($"Папка {destination} уже существует. Выберите другую папку или укажите установленную игру.");
         return InstallCore(parent, destination, local, false, token);

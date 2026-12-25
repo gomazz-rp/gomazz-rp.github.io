@@ -18,14 +18,14 @@ public partial class App : Application
         catch (AbandonedMutexException) { acquired = true; }
         if (!acquired)
         {
-            MessageBox.Show("Лаунчер уже открыт.", "Sergevsk Online");
+            MessageBox.Show("Лаунчер уже открыт.", "Gomazing 8.0");
             Shutdown();
             return;
         }
         try { Server.Load(); }
         catch (Exception ex)
         {
-            MessageBox.Show("Ошибка настроек сервера. " + ex.Message, "Sergevsk Online");
+            MessageBox.Show("Ошибка настроек сервера. " + ex.Message, "Gomazing 8.0");
             Shutdown(); return;
         }
         base.OnStartup(e);

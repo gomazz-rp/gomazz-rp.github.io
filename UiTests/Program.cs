@@ -32,8 +32,8 @@ class UiTests
             app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
             var path = Path.Combine(root, "profile.json");
             var loaded = Server.Load();
-            var config = loaded with { Updates = "" };
-            var w = new MainWindow(path, config, enableTray: true) { ShowInTaskbar=false, Left=-4000, WindowStartupLocation=WindowStartupLocation.Manual };
+            var config = loaded with { Parts = loaded.Parts.Length > 0 ? loaded.Parts : [new("https://github.com/gomazz-rp/gomazing/releases/download/game-8.0/gomazing-8.0.zip", loaded.ArchiveBytes, loaded.Sha256)] };
+            var w = new MainWindow(path, config) { ShowInTaskbar=false, Left=-4000, WindowStartupLocation=WindowStartupLocation.Manual };
             w.Show();
             w.Dispatcher.Invoke(() => {}, DispatcherPriority.ApplicationIdle);
             var loop = new DispatcherFrame();
@@ -82,10 +82,6 @@ class UiTests
             w.Dispatcher.Invoke(() => {}, DispatcherPriority.ApplicationIdle);
             Check(w.Panel.Opacity > .99);
             Capture(w, "install-preview.png");
-            w.WindowState = WindowState.Minimized;
-            Check(!w.IsVisible);
-            w.RestoreWindow();
-            Check(w.IsVisible && w.WindowState == WindowState.Normal);
             w.Close();
             File.WriteAllBytes(Path.Combine(root,Game.Starter),[]);
             (Profile.Read(path) with { Folder = root }).Save(path);

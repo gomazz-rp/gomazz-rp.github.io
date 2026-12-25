@@ -1,5 +1,5 @@
 <Window x:Class="GoMazing.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
- xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Sergevsk Online" Width="1250" Height="790"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Gomazing 8.0" Width="1250" Height="790"
  WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="NoResize" Background="#0C101A"
  FontFamily="Segoe UI" Foreground="White" FontSize="14" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
  Loaded="OnReady" StateChanged="OnState" Closing="OnClosing" PreviewKeyDown="KeyPressed">
@@ -36,7 +36,7 @@
       <Border Background="White" CornerRadius="11" Height="76" MouseLeftButtonDown="Drag">
        <Grid Margin="20,0">
         <StackPanel VerticalAlignment="Center">
-         <TextBlock Text="SERGEVSK ONLINE" Foreground="#131D40" FontFamily="Arial Black" FontSize="20"/>
+         <TextBlock Text="GOMAZING 8.0" Foreground="#131D40" FontFamily="Arial Black" FontSize="20"/>
          <TextBlock Foreground="#475576" FontWeight="SemiBold" Margin="0,2,0,0">Общий онлайн  <Run x:Name="Total" Text="…" FontWeight="Bold"/></TextBlock>
         </StackPanel>
         <Button Style="{StaticResource Icon}" Foreground="#14224B" Background="#EBF0FA" Content="&#xE72C;" HorizontalAlignment="Right" ToolTip="Обновить онлайн и новости" Click="Reload" x:Name="ReloadButton"/>
@@ -66,7 +66,7 @@
        <StackPanel Orientation="Horizontal">
         <TextBlock x:Name="ActionIcon" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" FontSize="28" Margin="0,0,20,0"/>
         <StackPanel>
-         <TextBlock x:Name="Caption" FontFamily="Segoe UI Black" FontWeight="Black" FontSize="23"/>
+         <TextBlock x:Name="Caption" FontFamily="Segoe UI Black" FontWeight="Black" FontSize="26"/>
          <TextBlock x:Name="ActionSub" FontSize="14" Foreground="#ECFFFFFF" Margin="0,3,0,0"/>
         </StackPanel>
        </StackPanel>
@@ -77,14 +77,14 @@
        </Button>
        <TextBlock x:Name="Elapsed" Visibility="Collapsed" Foreground="#DAE6FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Grid>
-      <TextBlock Text="LAUNCHER  0.2.1 beta" Foreground="#A1ADD2" HorizontalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
+      <TextBlock Text="LAUNCHER  0.2 beta" Foreground="#A1ADD2" HorizontalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
      </StackPanel>
     </Grid>
     <Grid Grid.Column="1" Margin="26,20,26,22">
      <Border VerticalAlignment="Top" Height="76" Background="Transparent" MouseLeftButtonDown="Drag"/>
      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
       <Button Style="{StaticResource Icon}" Content="&#xE713;" Background="#B5061033" Click="Settings" ToolTip="Настройки"/>
-      <Button Style="{StaticResource Icon}" Content="&#xE921;" Background="#B5061033" Margin="8,0" Click="Minimize" ToolTip="Свернуть в трей"/>
+      <Button Style="{StaticResource Icon}" Content="&#xE921;" Background="#B5061033" Margin="8,0" Click="Minimize" ToolTip="Свернуть"/>
       <Button Style="{StaticResource Icon}" Content="&#xE8BB;" Background="#B5061033" Click="Quit" ToolTip="Закрыть"/>
      </StackPanel>
      <StackPanel x:Name="Form" VerticalAlignment="Top" HorizontalAlignment="Left">
@@ -132,8 +132,8 @@
         </LinearGradientBrush></Border.Background>
         <StackPanel VerticalAlignment="Bottom" Margin="24,0,0,23">
          <StackPanel Orientation="Horizontal">
-          <TextBlock Text="SERGEVSK" FontFamily="Arial Black" FontSize="43" FontWeight="Black" RenderTransformOrigin=".5,.5"><TextBlock.RenderTransform><SkewTransform AngleX="-10"/></TextBlock.RenderTransform></TextBlock>
-          <Border Background="#FE4738" CornerRadius="6" VerticalAlignment="Center" Padding="10,3" Margin="13,5,0,0"><TextBlock Text="ONLINE" FontSize="18" FontFamily="Arial Black"/></Border>
+          <TextBlock Text="GOMAZING" FontFamily="Arial Black" FontSize="43" FontWeight="Black" RenderTransformOrigin=".5,.5"><TextBlock.RenderTransform><SkewTransform AngleX="-10"/></TextBlock.RenderTransform></TextBlock>
+          <Border Background="#FE4738" CornerRadius="6" VerticalAlignment="Center" Padding="10,3" Margin="13,5,0,0"><TextBlock Text="8.0" FontSize="18" FontFamily="Arial Black"/></Border>
          </StackPanel>
         </StackPanel>
        </Border>
@@ -166,7 +166,7 @@
        <Path Data="M10 112 L100 0 H175 L80 112 Z M115 112 L206 0 H226 L135 112 Z M565 112 L650 0 H780 L695 112 Z M721 112 L806 0 H825 L740 112 Z" Fill="#16FFFFFF"/>
        <Path Fill="White" Margin="43,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Width="57" Height="50" Stretch="Fill" Data="M1 10 L21 2 Q24 1 23 5 L20 21 Q19 23 17 22 L10 17 Q9 16 11 14 L19 6 L7 14 L1 12 Q-1 11 1 10 Z"/>
        <StackPanel VerticalAlignment="Center" Margin="129,0,0,0">
-        <TextBlock Text="SERGEVSK ONLINE В TELEGRAM" FontFamily="Segoe UI Black" FontWeight="Black" FontSize="23"/>
+        <TextBlock Text="GOMAZING В TELEGRAM" FontFamily="Segoe UI Black" FontWeight="Black" FontSize="26"/>
         <TextBlock Text="Все новости и события сервера" Foreground="#E3ECFF" FontSize="16"/>
        </StackPanel>
        <Border VerticalAlignment="Center" HorizontalAlignment="Right" Background="White" Padding="22,12" CornerRadius="9" Margin="0,0,28,0">

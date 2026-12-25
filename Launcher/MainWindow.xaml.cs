@@ -24,19 +24,18 @@ public partial class MainWindow : Window
     static Visibility ShowIf(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
 
     readonly string profilePath;
-    public MainWindow() : this(Profile.Settings, enableTray: true) { }
-    internal MainWindow(string settingsPath, Server? config = null, bool enableTray = false)
+    public MainWindow() : this(Profile.Settings) { }
+    internal MainWindow(string settingsPath, Server? config = null)
     {
         server = config ?? Server.Load();
         profilePath = settingsPath;
         InitializeComponent();
-        if (enableTray) InitializeTray();
         double scale = Math.Min(1, Math.Min(SystemParameters.WorkArea.Width / Width, SystemParameters.WorkArea.Height / Height));
         Width *= scale;
         Height *= scale;
         try { player = Profile.Read(profilePath); }
         catch (Exception ex) { Error(ex); }
-        if (!Directory.Exists(player.Folder) && Game.Locate(AppContext.BaseDirectory) is string dir)
+        if (!Installed && Game.Locate(AppContext.BaseDirectory) is string dir)
             player = player with { Folder = dir };
         Nick.Text = player.Nick;
         Motion.IsChecked = player.Motion;
@@ -181,11 +180,7 @@ public partial class MainWindow : Window
         ApplySnow();
     }
 
-    void OnState(object sender, EventArgs e)
-    {
-        BackgroundMotion();
-        if (WindowState == WindowState.Minimized && tray != null) Hide();
-    }
+    void OnState(object sender, EventArgs e) => BackgroundMotion();
     void ToggleMotion(object sender, RoutedEventArgs e)
     {
         Store(player with { Motion = Motion.IsChecked == true });
@@ -278,7 +273,7 @@ public partial class MainWindow : Window
     {
         bool installed = Installed, busy = active != null;
         Caption.Text = busy ? "ОТМЕНИТЬ" : installed ? "ИГРАТЬ" : "УСТАНОВИТЬ";
-        ActionSub.Text = busy ? (checking ? "Проверка и восстановление" : "Идёт установка") : installed ? "Игра готова к запуску" : $"Архив игры · {Transfer.Size(server.ArchiveBytes)}";
+        ActionSub.Text = busy ? (checking ? "Проверка файлов" : "Идёт установка") : installed ? "Игра готова к запуску" : $"Архив игры · {Transfer.Size(server.ArchiveBytes)}";
         ActionIcon.Text = busy ? "\uE711" : installed ? "\uE768" : "\uE896";
         FolderCaption.Text = installed ? "Открыть папку игры" : "Игра уже установлена";
         Choose.Visibility = ShowIf(!busy);
@@ -286,8 +281,6 @@ public partial class MainWindow : Window
         Elapsed.Visibility = ShowIf(busy);
         Promo.Visibility = ShowIf(!busy);
         Action.IsEnabled = true;
-        if (trayCheck != null) trayCheck.Enabled = !busy && Directory.Exists(player.Folder);
-        if (tray != null && !busy) tray.Text = Title;
     }
 
     bool Store(Profile next)
@@ -372,7 +365,7 @@ public partial class MainWindow : Window
         PanelTitle.Text = settings ? "Настройки" : "Установка игры";
         PanelInfo.Text = settings ? "Папка игры\n" + (Directory.Exists(player.Folder) ? player.Folder : "Пока не выбрана")
             : available ? $"Для загрузки и распаковки нужно около {Transfer.Size(server.ArchiveBytes + server.UnpackedBytes + 268435456)}. Выберите источник игры."
-            : "Автоматическая загрузка не настроена. Выберите ZIP-архив игры на компьютере — для установки из ZIP нужно 17 ГБ.";
+            : "Автоматическая загрузка не настроена. Выберите архив gomazing sell.zip на компьютере — для установки из ZIP нужно 17 ГБ.";
         Overlay.Visibility = Visibility.Visible;
         Main.IsEnabled = false;
         Reveal(Panel, 0);
@@ -393,17 +386,17 @@ public partial class MainWindow : Window
             catch (Exception ex) { Error(ex); }
             return;
         }
-        var picker = new OpenFolderDialog { Title = "Корневая папка установленной игры" };
+        var picker = new OpenFolderDialog { Title = "Папка с gmzstarter_r.exe" };
         if (picker.ShowDialog(this) != true) return;
         if (Game.Locate(picker.FolderName) is not string path)
-        { Error(new FileNotFoundException("В папке нет gmzstarter_r.exe или файла версии. Выберите корневую папку игры.")); return; }
+        { Error(new FileNotFoundException("В папке нет gmzstarter_r.exe. Выберите корневую папку игры.")); return; }
         if (Store(player with { Folder = path })) { ClosePanel(); Refresh(); }
     }
 
     async void FromCloud(object sender, RoutedEventArgs e) => await Install(null);
     async void FromZip(object sender, RoutedEventArgs e)
     {
-        var picker = new OpenFileDialog { Filter = "Архив игры (*.zip)|*.zip", Title = "Выберите архив Sergevsk Online" };
+        var picker = new OpenFileDialog { Filter = "Архив игры (*.zip)|*.zip", Title = "Выберите архив Gomazing 8.0" };
         if (picker.ShowDialog(this) == true) await Install(picker.FileName);
     }
 
@@ -415,7 +408,7 @@ public partial class MainWindow : Window
             Error(new InvalidDataException("В server.json не указаны файлы релиза GitHub."));
             return;
         }
-        var picker = new OpenFolderDialog { Title = "Где создать папку Sergevsk Online?" };
+        var picker = new OpenFolderDialog { Title = "Где создать папку GoMazing?" };
         if (picker.ShowDialog(this) != true) return;
         var parent = picker.FolderName;
         ClosePanel();
@@ -465,7 +458,7 @@ public partial class MainWindow : Window
         if (!process.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ||
             Path.GetFileName(process).StartsWith("dotnet", StringComparison.OrdinalIgnoreCase)) return;
         string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GoMazingLauncher", "update");
-        string target = Path.Combine(folder, $"Sergevsk-Online-{info.Launcher}.exe");
+        string target = Path.Combine(folder, $"Gomazing-{info.Launcher}.exe");
         using var cts = active = new CancellationTokenSource();
         var progress = StartMeter(cts, 1);
         bool restart = false;
@@ -514,12 +507,6 @@ public partial class MainWindow : Window
     {
         if (active != null || !Directory.Exists(player.Folder)) return;
         string folder = player.Folder;
-        if (Game.ReadVersion(folder) is string version && !version.Equals(server.GameVersion, StringComparison.OrdinalIgnoreCase))
-        {
-            Error(new InvalidDataException($"В лаунчер встроен каталог для игры {server.GameVersion}. В выбранной папке установлена версия {version}."));
-            return;
-        }
-        string backup = Path.Combine(folder, ".sergevsk-backup-" + Guid.NewGuid().ToString("N"));
         ClosePanel();
         checking = true;
         using var cts = active = new CancellationTokenSource();
@@ -536,35 +523,13 @@ public partial class MainWindow : Window
             {
                 string log = report.Save(Path.GetDirectoryName(profilePath)!);
                 Feedback.Text = "Обнаружены отличия от оригинала";
-                if (MessageBox.Show(this,report.Summary + "\n\nОткрыть отчёт?",
+                if (MessageBox.Show(this,report.Summary + "\n\nИгра может изменять свои настройки. Файлы оставлены без изменений.\n\nОткрыть отчёт?",
                     "Проверка файлов", MessageBoxButton.YesNo) == MessageBoxResult.Yes)
                     Process.Start(new ProcessStartInfo("notepad.exe") { ArgumentList = { log } })?.Dispose();
-                if (server.Parts.Length == 0 || !report.Missing.Any() && !report.Changed.Any()) return;
-
-                bool replace = report.Changed.Count > 0 && MessageBox.Show(this,
-                    $"Заменить изменённые файлы ({report.Changed.Count}) оригиналами? Настройки игры тоже могут измениться. Копии заменённых файлов сохранятся в папке игры.",
-                    "Восстановление файлов", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
-                if (!replace && (report.Missing.Count == 0 || MessageBox.Show(this,
-                    $"Скачать отсутствующие файлы ({report.Missing.Count}) с GitHub?",
-                    "Восстановление файлов", MessageBoxButton.YesNo) != MessageBoxResult.Yes)) return;
-                Feedback.Text = "Закройте игру перед восстановлением";
-                if (MessageBox.Show(this, "Закройте игру, затем нажмите «ОК». Файлы без доступа будут пропущены.",
-                    "Восстановление файлов", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
-                var source = server;
-                int restored = await Task.Run(() => Repair.Restore(folder, source, report, replace, backup, progress, cts.Token));
-                Feedback.Text = $"Восстановлено файлов: {restored}";
-                MessageBox.Show(this, Feedback.Text + (replace ? $"\n\nРезервные копии:\n{backup}" : ""), "Восстановление файлов");
             }
         }
-        catch (OperationCanceledException) when (cts.IsCancellationRequested)
-        {
-            Feedback.Text = "Операция отменена";
-            if (Directory.Exists(backup)) MessageBox.Show(this, $"Резервные копии:\n{backup}", "Восстановление файлов");
-        }
-        catch (Exception ex)
-        {
-            Error(Directory.Exists(backup) ? new IOException($"{ex.Message}\n\nРезервные копии:\n{backup}", ex) : ex);
-        }
+        catch (OperationCanceledException) { Feedback.Text = "Проверка отменена"; }
+        catch (Exception ex) { Error(ex); }
         finally { checking = false; StopMeter(); }
     }
 
@@ -602,15 +567,12 @@ public partial class MainWindow : Window
 
     internal void UpdateMeter(Transfer p, double seconds, double speed)
     {
-        if (tray != null) tray.Text = $"{Title} · {p.Stage} {p.Percent:0}%";
         long left = Math.Max(0,p.Total - p.Done);
         Stage.Text = $"{p.Stage}  ·  {p.Percent:0.0}%";
         Elapsed.Text = $"Прошло  {Rate.Clock(Math.Floor(seconds))}";
         Speed.Text = speed >= 1e6 ? $"{speed / 1e6:0.0} МБ/с" : $"{speed / 1000:0} КБ/с";
-        string Size(long bytes) => p.Total >= 1e9 ? Transfer.Size(bytes)
-            : p.Total >= 1e6 ? $"{bytes / 1e6:0.00} МБ" : $"{bytes / 1e3:0.00} КБ";
-        Amount.Text = $"{(p.Stage == "Загрузка" ? "Скачано" : "Обработано")} {Size(p.Done)} из {Size(p.Total)}";
-        LeftBytes.Text = $"Осталось {Size(left)}";
+        Amount.Text = $"{(p.Stage == "Загрузка" ? "Скачано" : "Обработано")} {Transfer.Size(p.Done)} из {Transfer.Size(p.Total)}";
+        LeftBytes.Text = $"Осталось {Transfer.Size(left)}";
         Eta.Text = left == 0 ? "Готово" : speed > 0 ? $"До конца этапа ≈ {Rate.Clock(left/speed)}" : "Оценка времени…";
         Fill.BeginAnimation(WidthProperty, Ease(772 * p.Percent / 100, p.Done == 0 ? 0 : 155));
     }
@@ -637,7 +599,7 @@ public partial class MainWindow : Window
     {
         if (active == null) return;
         e.Cancel = true;
-        if (MessageBox.Show(this, checking ? "Отменить операцию с файлами?" : "Отменить установку? После очистки временных файлов окно можно будет закрыть.",
+        if (MessageBox.Show(this, checking ? "Отменить проверку файлов?" : "Отменить установку? После очистки временных файлов окно можно будет закрыть.",
                 Title, MessageBoxButton.YesNo) == MessageBoxResult.Yes) active.Cancel();
     }
 
