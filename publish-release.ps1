@@ -2,12 +2,12 @@
     [Parameter(Mandatory = $true)][string]$Zip,
     [Parameter(Mandatory = $true)][string]$Repository,
     [string]$Tag = 'game-8.0',
-    [string]$Name = 'gomazing-8.0.zip',
+    [string]$Name = 'sergevsk-online-8.0.zip',
     [long]$PartBytes = 2000000000,
     [string]$Output = 'dist\release',
     [string]$Server = 'Launcher\server.json',
     [string]$Title = '',
-    [string]$Notes = 'Gomazing 8.0 game archive',
+    [string]$Notes = 'Sergevsk Online game archive',
     [string]$GameVersion = '8.0',
     [string]$Manifest = 'game.json',
     [string]$UpdatesFile = 'обновления.txt',
@@ -95,7 +95,7 @@ if (-not $SkipUpload) {
     if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw 'GitHub CLI (gh) is required. Install it and run gh auth login.' }
     $exists = (Invoke-Gh -Arguments @('release', 'view', $Tag, '--repo', $Repository) -Quiet) -eq 0
     if (-not $exists) {
-        $releaseTitle = if ($Title) { $Title } else { "Gomazing $Tag" }
+        $releaseTitle = if ($Title) { $Title } else { "Sergevsk Online $Tag" }
         $code = Invoke-Gh -Arguments @('release', 'create', $Tag, '--repo', $Repository, '--title', $releaseTitle, '--notes', $Notes)
         if ($code -ne 0) { throw 'gh release create failed.' }
     }

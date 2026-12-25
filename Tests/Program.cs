@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.IO.Compression;
 using System.Net;
 using System.Net.Http.Headers;
+using System.Text.Json;
 
 var server = Server.Load();
 var root = Directory.CreateTempSubdirectory("GoMazingTest-").FullName;
@@ -12,6 +13,14 @@ try
     if (args is ["--release-check", var original])
     {
         await TestSuite.ReleaseCheck(root, server, original);
+    }
+    else if (args is ["--repair-check"])
+    {
+        var report = new FileReport(0, [Game.Starter], [], []);
+        int restored = await Repair.Restore(root, server, report, false, Path.Combine(root, "backup"),
+            new MonitorProgress(), new CancellationTokenSource(TimeSpan.FromMinutes(2)).Token);
+        if (restored != 1 || !Game.Installed(root)) throw new Exception("Release repair failed");
+        Console.WriteLine("Repaired the real launcher file from GitHub and verified SHA-256.");
     }
     else if (args.Length != 0)
     {
@@ -135,8 +144,81 @@ static class TestSuite
         throw new Exception($"Expected {typeof(T)}");
     }
 
+    static async Task RepairCheck(string folder, Server server)
+    {
+        Directory.CreateDirectory(folder);
+        byte[] expected = "Sergevsk Online repair test"u8.ToArray();
+        using var encoded = new MemoryStream();
+        using (var deflate = new DeflateStream(encoded, CompressionLevel.Fastest, true)) deflate.Write(expected);
+        var bytes = new byte[] { 22, 33 }.Concat(encoded.ToArray()).Concat(expected).ToArray();
+        var (parts, map) = Split(bytes, server.Parts[0].Url, 11);
+        var config = server with { Parts = parts, ArchiveBytes = bytes.Length };
+        const string missing = @"nested\missing.dat", changed = "changed.dat";
+        string destination = Path.Combine(folder, changed);
+        string backup = Path.Combine(folder, "backup");
+        File.WriteAllText(destination, "edited");
+        var report = new FileReport(2, [missing], [changed], []);
+        using var catalog = new MemoryStream();
+        using (var writer = new BinaryWriter(new GZipStream(catalog, CompressionLevel.Fastest, true)))
+        {
+            writer.Write(config.Sha256);
+            writer.Write(2);
+            foreach (string name in new[] { missing, changed })
+            {
+                writer.Write(name);
+                writer.Write((long)expected.Length);
+                writer.Write(SHA256.HashData(expected));
+            }
+        }
+        using var ranges = new MemoryStream();
+        using (var gzip = new GZipStream(ranges, CompressionLevel.Fastest, true))
+            JsonSerializer.Serialize(gzip, new
+            {
+                Archive = config.Sha256,
+                Files = new Dictionary<string, long[]>
+                {
+                    ["nested/missing.dat"] = [2, encoded.Length, 8],
+                    [changed] = [2 + encoded.Length, expected.Length, 0]
+                }
+            });
+        int requests = 0;
+        using var cancel = new CancellationTokenSource();
+        async Task<int> Restore(bool replace, bool corrupt = false, bool cancelRequest = false, bool ignoreRange = false)
+        {
+            using var client = new HttpClient(new Handler(req =>
+            {
+                requests++;
+                if (cancelRequest) cancel.Cancel();
+                var part = map[req.RequestUri!.Segments[^1]];
+                var range = req.Headers.Range!.Ranges.Single();
+                int start = (int)range.From!.Value, end = (int)range.To!.Value;
+                var data = part[start..(end + 1)];
+                if (corrupt) Array.Clear(data);
+                var body = new ByteArrayContent(data);
+                body.Headers.ContentRange = new ContentRangeHeaderValue(start, end, part.Length);
+                return new HttpResponseMessage(ignoreRange ? HttpStatusCode.OK : HttpStatusCode.PartialContent) { Content = body };
+            }));
+            return await Repair.Restore(folder, config, report, replace, backup, new Progress<Transfer>(),
+                cancelRequest ? cancel.Token : default, new MemoryStream(catalog.ToArray()), new MemoryStream(ranges.ToArray()), client);
+        }
+        await Reject<OperationCanceledException>(() => Restore(false, cancelRequest: true));
+        await Reject<DownloadException>(() => Restore(false, ignoreRange: true));
+        Check(!File.Exists(Path.Combine(folder, missing)) && !Directory.GetDirectories(folder).Any());
+        requests = 0;
+        Check(await Restore(false) == 1 && requests > 1);
+        Check(File.ReadAllBytes(Path.Combine(folder, missing)).SequenceEqual(expected) &&
+            File.ReadAllText(destination) == "edited" && !Directory.Exists(backup));
+        report.Missing.Clear();
+        await Reject<InvalidDataException>(() => Restore(true, corrupt: true));
+        Check(File.ReadAllText(destination) == "edited" && !Directory.Exists(backup));
+        Check(await Restore(true) == 1 && File.ReadAllBytes(destination).SequenceEqual(expected) &&
+            File.ReadAllText(Path.Combine(backup, changed)) == "edited");
+        Check(!Directory.EnumerateDirectories(folder, ".sergevsk-repair-*").Any());
+    }
+
     public static async Task Run(string root, Server s)
     {
+        await RepairCheck(Path.Combine(root, "repair"), s);
         Check(Game.ValidNick("Misha_Smirnov"));
         var rate = new Rate();
         Check(rate.Measure(new Transfer("Загрузка",5000000000,10000000000),0)==0);
@@ -266,7 +348,7 @@ static class TestSuite
         var updated = mock with { GameVersion = "8.1" };
         string updatedPath = await new Installer(updated,progress).Update(path,zip,default);
         Check(updatedPath == path && Game.ReadVersion(path) == "8.1" && File.Exists(Path.Combine(path,"assets","файл.dat")));
-        Check(!Directory.EnumerateDirectories(work, "GoMazing.old-*").Any());
+        Check(!Directory.EnumerateDirectories(work, "Sergevsk Online.old-*").Any());
         await Reject<IOException>(() => new Installer(mock,progress).Install(work,zip,default));
         var command = Game.Command(s, new Profile("Nick_Name",path));
         Check(command.WorkingDirectory == path && command.FileName == Path.Combine(path,"gmzstarter_r.exe") &&

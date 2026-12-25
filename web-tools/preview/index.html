@@ -3,33 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090e19">
-  <title>Gomazing 8.0 — скачать лаунчер для Windows</title>
-  <meta name="description" content="Gomazing 8.0 — ролевая онлайн-игра про жизнь в российском городе. Скачай лаунчер для Windows, установи игру и подключись к серверу.">
-  <meta property="og:title" content="Gomazing 8.0">
-  <meta property="og:description" content="Ролевая онлайн-игра на ПК. Скачай лаунчер и заходи на сервер.">
-  <meta property="og:image" content="https://ldlauncher.github.io/GomazingAAAAAA/city.png">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 32'%3E%3Cpath fill='%23ff5037' d='M10 1h9L9 31H0zM22 1h9L21 31h-9zM34 1h8L32 31h-8z'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0b0d12">
+  <title>Sergevsk Online — CRMP для Windows</title>
+  <meta name="description" content="Sergevsk Online — CRMP-сервер о жизни в российском городе. Скачай лаунчер для Windows и начни играть.">
+  <meta property="og:title" content="Sergevsk Online">
+  <meta property="og:description" content="Ролевая онлайн-игра о жизни в российском городе. Играй на ПК.">
+  <meta property="og:image" content="https://gomazz-rp.github.io/sergevsk-cover.jpg">
+  <meta property="og:url" content="https://gomazz-rp.github.io/">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="preload" href="./barlow.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./city.png" as="image">
+  <link rel="preload" href="./sergevsk-cover.jpg" as="image">
   <style>
     @font-face{font-family:Barlow;src:url("./barlow.woff2") format("woff2");font-weight:800;font-style:italic;font-display:swap}
     *{box-sizing:border-box}
-    :root{color-scheme:dark;--hot:#ff5037;--muted:#b1bbcf;--line:#ffffff29}
-    body{margin:0;background:#090e19;color:#fff;font:16px/1.5 "Segoe UI",Arial,sans-serif}
+    :root{color-scheme:dark;--hot:#ff513b;--muted:#bcc4d3;--line:#ffffff29;--base:#0b0d12}
+    body{margin:0;background:var(--base);color:#fff;font:16px/1.5 "Segoe UI",Arial,sans-serif}
     a,button{color:inherit;text-decoration:none;transition:color .2s,background-color .2s,transform .2s,box-shadow .2s}
     button{border:0;cursor:pointer;background:none;font:inherit;padding:0}
     :focus-visible{outline:3px solid #fff;outline-offset:6px}
     svg{width:1.28em;height:1.28em;flex:none;fill:currentColor}
-    .page{isolation:isolate;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;position:relative;overflow:hidden;padding:0 clamp(32px,7vw,145px)}
+    .page{isolation:isolate;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;position:relative;overflow:hidden;padding:0 max(6vw,calc((100vw - 1500px)/2))}
     .art,.shade{position:absolute;inset:0;z-index:-1}
-    .art{background:url("./city.png") 78% 30%/cover no-repeat;animation:drift 22s ease-in-out infinite alternate;transform-origin:78% 25%}
-    .shade{background:linear-gradient(90deg,rgba(6,11,21,.93),rgba(7,12,23,.68) 34%,rgba(9,14,25,.03) 68%),linear-gradient(180deg,rgba(6,10,19,.65),transparent 25%,transparent 64%,rgba(6,9,16,.91))}
+    .art{background:url("./sergevsk-cover.jpg") 68% 32%/cover no-repeat;animation:drift 22s ease-in-out infinite alternate;transform-origin:78% 25%}
+    .shade{background:linear-gradient(90deg,#0b0d12f5, #0b0d12c4 28%,#0b0d1238 54%,transparent 75%),linear-gradient(180deg,#0b0d12bf,transparent 23%,transparent 69%,#0b0d12f5)}
     .row,nav,a,button,.brand,.kicker,.meta{display:flex;align-items:center}
     .row{justify-content:space-between}
-    header{min-height:100px;border-bottom:1px solid var(--line);gap:18px}
-    .brand{gap:10px;font:italic 800 36px/.95 Barlow,Impact,sans-serif;letter-spacing:-.03em}
-    .brand svg{color:var(--hot);width:36px;height:30px}
+    header{min-height:92px;border-bottom:1px solid var(--line);gap:18px}
+    .brand{gap:11px;font:italic 800 27px/.95 Barlow,Impact,sans-serif;letter-spacing:.015em;text-transform:uppercase}
+    .brand img{width:37px;height:37px}
     nav{gap:clamp(20px,3vw,48px)}
     nav a,footer a{gap:9px;font-weight:600}
     nav a{font-size:16px;text-shadow:0 2px 6px #0007}
@@ -38,12 +41,12 @@
     main{flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:clamp(36px,7vh,110px) 0;animation:rise .65s ease-out both}
     .kicker{gap:14px;text-transform:uppercase;letter-spacing:.21em;font-weight:700;font-size:13px;color:#eff3ff}
     .kicker:before{content:"";width:42px;height:3px;background:var(--hot)}
-    h1{font:italic 800 clamp(84px,9vw,162px)/.98 Barlow,Impact,sans-serif;letter-spacing:-.035em;margin:16px 0 25px -.025em;white-space:nowrap}
-    h1 span{color:var(--hot)}
-    .intro{color:#d5dce9;font-size:clamp(17px,1.36vw,22px);max-width:26em;line-height:1.56;margin:0;text-wrap:pretty}
+    h1{font:italic 800 clamp(86px,11vw,174px)/.77 Barlow,Impact,sans-serif;letter-spacing:-.03em;margin:25px 0 27px -.015em;text-transform:uppercase}
+    h1 span{display:block;color:var(--hot)}
+    .intro{color:#dce1ec;font-size:clamp(17px,1.36vw,20px);max-width:24em;line-height:1.55;margin:0;text-wrap:pretty}
     .actions{display:flex;align-items:center;gap:32px;margin:36px 0 17px}
-    .download{min-height:64px;padding:0 30px;background:var(--hot);gap:13px;border-radius:11px;box-shadow:0 8px 36px #ff392f40;font-weight:700;font-size:19px}
-    .download:hover{transform:translateY(-3px);background:#ff644d;color:white;box-shadow:0 12px 40px #ff392f5e}
+    .download{min-height:60px;padding:0 26px;background:var(--hot);color:#130e10;gap:12px;border-radius:7px;box-shadow:0 8px 36px #ff392f40;font-weight:750;font-size:18px}
+    .download:hover{transform:translateY(-3px);background:#ff715f;color:#130e10;box-shadow:0 12px 40px #ff392f5e}
     .download:active{transform:translateY(0)}
     .how{font-size:16px;font-weight:600;gap:10px}
     .how svg{color:#d1d9e8}
@@ -65,29 +68,25 @@
     dialog a{display:inline;color:#ff8f7e;text-decoration:underline}
     @keyframes drift{to{transform:scale(1.038)}}
     @keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-    @media(min-width:761px){
-      header.row{justify-content:flex-start;gap:40px;border-bottom:0}
-      nav{border-left:1px solid #ffffff42;padding-left:40px}
-    }
     @media(min-aspect-ratio:21/10){.art{background-position:78% 16%}}
     @media(max-width:980px) and (min-width:761px){
       .page{padding:0 5vw}.art{background-position:70% 30%}.intro{max-width:22em}
       .actions{gap:22px}.download{padding:0 22px}
     }
     @media(min-width:761px) and (max-aspect-ratio:6/5){
-      .art{background-position:88% 20%}
-      .shade{background:linear-gradient(90deg,#080e1aee,rgba(8,14,26,.58) 47%,transparent 80%),linear-gradient(0deg,#080e1aea,transparent 65%)}
+      .art{background-position:85% 20%}
+      .shade{background:linear-gradient(90deg,#0b0d12f0,#0b0d1280 44%,transparent 85%),linear-gradient(0deg,#0b0d12ed,transparent 65%)}
     }
     @media(max-width:760px){
       .page{padding:0 6vw}
-      .art,.shade{top:72px;height:clamp(300px,47svh,470px)}
-      .art{background-position:90% 20%;animation:none}
-      .shade{background:linear-gradient(transparent 45%,#090e19 100%)}
+      .art,.shade{top:72px;height:clamp(300px,53svh,560px)}
+      .art{background-position:90% 25%;animation:none}
+      .shade{background:linear-gradient(90deg,#0b0d1266,transparent 65%),linear-gradient(transparent 24%,var(--base) 98%)}
       header{min-height:72px;border:0}
-      .brand{font-size:28px;gap:6px}.brand svg{width:29px;height:24px}
+      .brand{font-size:22px;gap:7px}.brand img{width:30px;height:30px}
       nav{gap:16px}nav a{font-size:14px;gap:6px}nav svg{width:18px;height:18px}
-      main{justify-content:flex-end;padding:clamp(155px,28svh,300px) 0 34px}
-      h1{font-size:15.5vw;margin:10px 0 16px}
+      main{justify-content:flex-end;padding:clamp(180px,30svh,320px) 0 32px}
+      h1{font-size:clamp(66px,15.5vw,112px);margin:18px 0 20px}
       .kicker{font-size:10px;letter-spacing:.17em;gap:10px}.kicker:before{width:26px}
       .intro{font-size:16px;max-width:30em}
       .actions{display:contents}
@@ -108,7 +107,7 @@
   <div class="page">
     <div class="art" aria-hidden="true"></div><div class="shade" aria-hidden="true"></div>
     <header class="row">
-      <div class="brand" aria-label="GMZ"><svg viewBox="0 0 42 32" aria-hidden="true"><path d="M10 1h9L9 31H0zM22 1h9L21 31h-9zM34 1h8L32 31h-8z"/></svg>GMZ</div>
+      <a class="brand" href="./"><img src="./mark.svg" alt="" width="37" height="37">Sergevsk Online</a>
       <nav aria-label="Сообщество">
         <a href="https://t.me/sergevskonline" target="_blank" rel="noopener noreferrer" aria-label="Telegram-канал игры">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10.4 21.3 3c1.1-.4 1.8.2 1.6 1.6L19.6 21c-.2 1-1 1.4-2 .7l-6.2-4.6c-.9-.7-.9-1.1-.1-1.9l7-6.9c.4-.5.1-.9-.6-.4l-9.5 6.2c-.8.5-1.4.5-2.2.3l-4.1-1.3c-1.8-.6-1.7-1.9.1-2.7Z"/></svg><span>Telegram</span>
@@ -119,21 +118,21 @@
       </nav>
     </header>
     <main>
-      <div class="kicker">Ролевая онлайн-игра</div>
-      <h1>GOMAZING <span>8.0</span></h1>
-      <p class="intro">Начни жизнь в российском городе. Выбери профессию, заработай на первую машину и знакомься с другими игроками.</p>
+      <div class="kicker">CRMP · Версия игры 8.0</div>
+      <h1>Sergevsk <span>Online</span></h1>
+      <p class="intro">Ролевая онлайн-игра о жизни в российском городе. Выбери профессию, заработай на первую машину и знакомься с другими игроками.</p>
       <div class="actions">
-        <a class="download" href="https://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/launcher-0.2.0/Gomazing-8.0-Setup.exe" rel="noreferrer">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Скачать лаунчер
+        <a class="download" href="https://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/launcher-0.2.1/Sergevsk-Online-Setup.exe" rel="noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>Скачать установщик
         </a>
         <button class="how" type="button" aria-haspopup="dialog" onclick="document.getElementById('guide').showModal()">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M9 10a3 3 0 1 1 4.1 2.8Q12 13.2 12 14.5M12 17v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Как начать играть?
         </button>
       </div>
-      <div class="meta"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M0 3 8 2v7H0zm9.5-1.2L20 .3V9H9.5zM0 10.5h8V18l-8-1zm9.5 0H20v9.2L9.5 18.2z"/></svg>Windows x64 <i></i> 80 МБ <i></i> 0.2 beta</div>
+      <div class="meta"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M0 3 8 2v7H0zm9.5-1.2L20 .3V9H9.5zM0 10.5h8V18l-8-1zm9.5 0H20v9.2L9.5 18.2z"/></svg>Windows x64 <i></i> 0.2.1 beta</div>
     </main>
     <footer class="row">
-      <span>© Gomazing 8.0</span>
+      <span>© Sergevsk Online</span>
       <div class="credit">Разработчик лаунчера <a href="https://t.me/lehdev" target="_blank" rel="noopener noreferrer">LehDev <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a></div>
     </footer>
   </div>
@@ -143,8 +142,8 @@
       <button type="button" aria-label="Закрыть" onclick="this.closest('dialog').close()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M6 18 18 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
     </div>
     <ol>
-      <li>Скачай установщик для Windows x64. Если загрузка не началась, открой <a href="https://github.com/gomazz-rp/gomazz-rp.github.io/releases/tag/launcher-0.2.0" target="_blank" rel="noopener noreferrer">страницу релиза на GitHub</a>.</li>
-      <li>Запусти лаунчер, введи ник латиницей и нажми «Сохранить».</li>
+      <li>Скачай установщик для Windows x64. Если загрузка не началась, открой <a href="https://github.com/gomazz-rp/gomazz-rp.github.io/releases/tag/launcher-0.2.1" target="_blank" rel="noopener noreferrer">страницу релиза на GitHub</a>.</li>
+      <li>Запусти установщик и следуй его шагам. Затем открой лаунчер, введи ник латиницей и нажми «Сохранить».</li>
       <li>Нажми «Установить» и выбери диск, где свободно хотя бы 28 ГБ. Если игра уже есть, укажи её папку.</li>
       <li>Когда установка закончится, нажми «Играть».</li>
     </ol>

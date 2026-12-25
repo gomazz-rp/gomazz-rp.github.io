@@ -17,7 +17,7 @@ dotnet run --project UiTests -c Release
 if ($LASTEXITCODE) {throw 'UI tests failed'}
 dotnet publish Launcher -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -o dist
 if ($LASTEXITCODE) {throw 'Publish failed'}
-Get-Item -LiteralPath '.\dist\Gomazing 8.0.exe' | Select-Object FullName, Length
+Get-Item -LiteralPath '.\dist\Sergevsk Online.exe' | Select-Object FullName, Length
 if (-not $SkipInstaller) {
     $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue | Select-Object -First 1).Source
     if (-not $iscc) {
@@ -31,5 +31,5 @@ if (-not $SkipInstaller) {
     if (-not $iscc) { throw 'Inno Setup 6 (ISCC.exe) not found. Install Inno Setup or pass -SkipInstaller.' }
     & $iscc (Join-Path $PSScriptRoot 'installer\Gomazing.iss')
     if ($LASTEXITCODE) { throw 'Installer build failed' }
-    Get-Item -LiteralPath '.\dist\Gomazing-8.0-Setup.exe' | Select-Object FullName, Length
+    Get-Item -LiteralPath '.\dist\Sergevsk-Online-Setup.exe' | Select-Object FullName, Length
 }
