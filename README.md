@@ -2,7 +2,7 @@
 
 Лаунчер для Windows x64. Готовый файл находится в `dist\Gomazing 8.0.exe`. В нём уже есть .NET, интерфейс, настройки сервера и контрольные суммы файлов. Сама игра распространяется отдельно.
 
-Сайт игры — [gomazz-rp.github.io](https://gomazz-rp.github.io/). Исходники сайта находятся в папке `site` и [репозитории игры](https://github.com/gomazz-rp/gomazz-rp.github.io).
+Сайт игры — [gomazz-rp.github.io](https://gomazz-rp.github.io/). Исходники сайта находятся в корне [репозитория игры](https://github.com/gomazz-rp/gomazz-rp.github.io).
 
 ## Первый запуск
 
