@@ -256,6 +256,11 @@ static class TestSuite
     public static async Task Run(string root, Server s)
     {
         await RepairCheck(Path.Combine(root, "repair"), s);
+        string shaderRoot = Path.Combine(root, "shader-first-run");
+        Directory.CreateDirectory(Path.Combine(shaderRoot, "gomazing"));
+        Check(!GameShaders.ReadyForEnb(shaderRoot));
+        File.WriteAllText(Path.Combine(shaderRoot, "gomazing", "amz_mp.cfg"), "fpzlimit=48");
+        Check(GameShaders.ReadyForEnb(shaderRoot));
         Check(Game.ValidNick("Misha_Smirnov"));
         var rate = new Rate();
         Check(rate.Measure(new Transfer("Загрузка",5000000000,10000000000),0)==0);

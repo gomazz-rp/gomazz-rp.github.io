@@ -363,7 +363,10 @@ public partial class MainWindow : Window
             Action.IsEnabled = false;
             Caption.Text = "Запуск…";
             var command = Game.Command(server, player);
-            GameShaders.Apply(player.Folder, player.Shaders);
+            bool enableShaders = player.Shaders && GameShaders.ReadyForEnb(player.Folder);
+            if (player.Shaders && !enableShaders)
+                MessageBox.Show(this, "Первый запуск на чистой установке пройдёт без ENB, чтобы игра создала настройки. При следующем запуске ENB будет включён автоматически.", "Sergevsk Online", MessageBoxButton.OK, MessageBoxImage.Information);
+            GameShaders.Apply(player.Folder, enableShaders);
             using var process = Process.Start(command) ?? throw new IOException("Не удалось запустить игру.");
             await Task.Delay(1200);
             WindowState = WindowState.Minimized;

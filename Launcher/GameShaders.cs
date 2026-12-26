@@ -14,6 +14,9 @@ internal static class GameShaders
     private const string DisabledSuffix = ".sergevsk-disabled";
     private const string AsiMarker = ".sergevsk-enb-asi";
 
+    // A clean client must initialise its native configuration before the ASI is loaded.
+    internal static bool ReadyForEnb(string folder) => File.Exists(Path.Combine(folder, "gomazing", "amz_mp.cfg"));
+
     internal static void Apply(string folder, bool enabled)
     {
         string target = Path.Combine(folder, "enbseries.asi");
