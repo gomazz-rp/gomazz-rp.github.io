@@ -1,5 +1,5 @@
 #define MyAppName "Sergevsk Online"
-#define MyAppVersion "0.2.2"
+#define MyAppVersion "0.2.3"
 #define MyAppPublisher "Sergevsk Online"
 #define MyAppExeName "Sergevsk Online.exe"
 #define LegacyExeName "Gomazing 8.0.exe"
@@ -9,7 +9,7 @@ AppId={{B7D2C4A1-5F0E-4B2A-9C8D-3E6A1F7B9C20}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
-VersionInfoVersion=0.2.2.0
+VersionInfoVersion=0.2.3.0
 DefaultDirName={localappdata}\Programs\Sergevsk Online
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes

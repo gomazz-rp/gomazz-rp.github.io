@@ -14,6 +14,7 @@ namespace GoMazing;
 public partial class MainWindow : Window
 {
     readonly Server server;
+    readonly HttpClient? updateClient;
     Profile player = new();
     CancellationTokenSource? active;
     bool checking;
@@ -25,9 +26,10 @@ public partial class MainWindow : Window
 
     readonly string profilePath;
     public MainWindow() : this(Profile.Settings, enableTray: true) { }
-    internal MainWindow(string settingsPath, Server? config = null, bool enableTray = false)
+    internal MainWindow(string settingsPath, Server? config = null, bool enableTray = false, HttpClient? updateClient = null)
     {
         server = config ?? Server.Load();
+        this.updateClient = updateClient;
         profilePath = settingsPath;
         InitializeComponent();
         if (enableTray) InitializeTray();
@@ -73,9 +75,10 @@ public partial class MainWindow : Window
     async void Reload(object sender, RoutedEventArgs e)
     {
         ReloadButton.IsEnabled = false;
+        var updates = CheckUpdates();
         await Task.WhenAll(UpdateCount(), UpdatePosts());
         ReloadButton.IsEnabled = true;
-        _ = CheckUpdates();
+        await updates;
     }
 
     internal async Task UpdateCount()
@@ -412,9 +415,19 @@ public partial class MainWindow : Window
         }
         var picker = new OpenFolderDialog { Title = "Корневая папка установленной игры" };
         if (picker.ShowDialog(this) != true) return;
-        if (Game.Locate(picker.FolderName) is not string path)
+        SelectGameFolder(picker.FolderName);
+    }
+
+    internal void SelectGameFolder(string folder)
+    {
+        if (Game.Locate(folder) is not string path)
         { Error(new FileNotFoundException("В папке нет gmzstarter_r.exe или файла версии. Выберите корневую папку игры.")); return; }
-        if (Store(player with { Folder = path })) { ClosePanel(); Refresh(); }
+        if (Store(player with { Folder = path }))
+        {
+            ClosePanel();
+            Refresh();
+            _ = CheckUpdates();
+        }
     }
 
     async void FromCloud(object sender, RoutedEventArgs e) => await Install(null);
@@ -456,7 +469,7 @@ public partial class MainWindow : Window
         updatesBusy = true;
         try
         {
-            var info = await Updates.Fetch(server, CancellationToken.None);
+            var info = await Updates.Fetch(server, CancellationToken.None, updateClient);
             if (info is null) return;
             if (Updates.IsNewer(info.Launcher, Updates.CurrentVersion))
             {
@@ -471,7 +484,7 @@ public partial class MainWindow : Window
             }
         }
         catch (OperationCanceledException) { }
-        catch { }
+        catch (Exception ex) { Feedback.Text = $"Не удалось проверить обновления. {ex.Message}"; }
         finally { updatesBusy = false; }
     }
 
@@ -509,15 +522,14 @@ public partial class MainWindow : Window
         if (active != null) return;
         string folder = player.Folder;
         if (!Game.Installed(folder)) return;
-        var patch = GamePatch.Current;
-        bool usePatch = Updates.ParseVersion(patch.Version) == info.Game;
+        var patch = GamePatch.ForVersion(info.Game);
         Server updated = server;
         try
         {
-            if (usePatch)
+            if (patch != null)
             {
                 GameShaders.EnsureGameClosed(folder);
-                await patch.ConfirmManifest(info.GameManifestUri, CancellationToken.None);
+                await patch.ConfirmManifest(info.GameManifestUri, CancellationToken.None, updateClient);
             }
             else
             {
@@ -532,9 +544,9 @@ public partial class MainWindow : Window
         try
         {
             Feedback.Text = $"Обновление игры до версии {info.Game}…";
-            if (usePatch)
+            if (patch != null)
             {
-                await Task.Run(() => patch.DownloadAndApply(folder, server, progress, cts.Token));
+                await Task.Run(() => patch.DownloadAndApply(folder, server, progress, cts.Token, client: updateClient));
                 Feedback.Text = $"Игра обновлена до версии {patch.Version}";
             }
             else
@@ -555,7 +567,7 @@ public partial class MainWindow : Window
         if (active != null || !Directory.Exists(player.Folder)) return;
         string folder = player.Folder;
         string? version = Game.ReadVersion(folder);
-        var patch = version == GamePatch.Current.Version ? GamePatch.Current : null;
+        var patch = GamePatch.ForVersion(version);
         if (patch == null && version != null && !version.Equals(server.GameVersion, StringComparison.OrdinalIgnoreCase))
         {
             Error(new InvalidDataException($"В лаунчер встроен каталог для игры {server.GameVersion}. В выбранной папке установлена версия {version}."));

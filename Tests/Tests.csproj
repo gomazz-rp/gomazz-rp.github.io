@@ -11,6 +11,7 @@
     <Compile Include="../Launcher/Integrity.cs;../Launcher/Repair.cs;../Launcher/GameShaders.cs;../Launcher/GamePatch.cs" />
     <EmbeddedResource Include="../Launcher/Assets/ranges.gz" LogicalName="Sergevsk.Ranges" />
     <EmbeddedResource Include="../Launcher/Assets/files.gz" LogicalName="Gomazing.Files" />
-    <EmbeddedResource Include="../game-8.1.json" LogicalName="Sergevsk.GamePatch" />
+    <EmbeddedResource Include="../game-8.2.json" LogicalName="Sergevsk.GamePatch" />
+    <EmbeddedResource Include="../game-8.1.json" LogicalName="Sergevsk.GamePatch81" />
   </ItemGroup>
 </Project>

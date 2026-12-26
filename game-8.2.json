@@ -1,0 +1,166 @@
+{
+  "BaseVersion": "8.0",
+  "PreviousVersion": "8.1",
+  "Version": "8.2",
+  "Archive": {
+    "Url": "https://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/game-8.2/sergevsk-online-8.2-candidate.zip",
+    "Bytes": 42068460,
+    "Sha256": "25ab75e47103561a90e8ad13cee9ce53843969586f9cc04b411e015d815993d8"
+  },
+  "Files": [
+    {
+      "Path": "GomazingStandalone.asi",
+      "BaseSha256": "07c0907e7d84bd499e0a9114ce9f50967dae668ed459a96cb421d59d5d94d82c",
+      "PreviousSha256": "07c0907e7d84bd499e0a9114ce9f50967dae668ed459a96cb421d59d5d94d82c",
+      "Bytes": 216576,
+      "Sha256": "e47ca69c366a22acd88520dc9212e350e5dd0a276d858885fc9409645a148466"
+    },
+    {
+      "Path": "_gomain.asi",
+      "BaseSha256": "ba1a2e13491f356e00e4932e4dca8b6373f641a36dc8c0567f5a74b9303ca5e6",
+      "PreviousSha256": "ba1a2e13491f356e00e4932e4dca8b6373f641a36dc8c0567f5a74b9303ca5e6",
+      "Bytes": 25551872,
+      "Sha256": "a27066f52fc932504f8973b7c624563d0bb914e17dc2e9940e817c3cb1c772ec"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/auth/gomazing-logo--dark.svg",
+      "BaseSha256": "67f0455b1cbda89be8d6c96702bb33a31649f4ffa8c644e4cc39a840cdeb2cde",
+      "Bytes": 89779,
+      "Sha256": "64a3d8bbd403f6995bc65a5627911af8802c219e0bf4fef429b655145b7cd5b0",
+      "PreviousSha256": "64a3d8bbd403f6995bc65a5627911af8802c219e0bf4fef429b655145b7cd5b0"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/auth/gomazing-logo--white.svg",
+      "BaseSha256": "5ba57d3c10f102427c9ac8216b942c125b8a325083306b7e8aae5e876722a8e7",
+      "Bytes": 89779,
+      "Sha256": "64a3d8bbd403f6995bc65a5627911af8802c219e0bf4fef429b655145b7cd5b0",
+      "PreviousSha256": "64a3d8bbd403f6995bc65a5627911af8802c219e0bf4fef429b655145b7cd5b0"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/auth/gomazing-logo.svg",
+      "BaseSha256": "e1064dac00ea9a4d902a7e0bf2b987908688bf896220d29d795beca831e9a398",
+      "Bytes": 74475,
+      "Sha256": "86188d89ec145735812b6644ae36c5a6cb5f557aaa5505560efd4357dbc96e7b",
+      "PreviousSha256": "86188d89ec145735812b6644ae36c5a6cb5f557aaa5505560efd4357dbc96e7b"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/esc/logo.svg",
+      "BaseSha256": "a519670a84128805acc135504e275c7b0b1179f13c6e5056ad57ffb2126ce587",
+      "Bytes": 397059,
+      "Sha256": "80aa11b540825c93b49ba784d2851165af4022b6ae492d0697d88af3b0c4cc1b",
+      "PreviousSha256": "80aa11b540825c93b49ba784d2851165af4022b6ae492d0697d88af3b0c4cc1b"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/esc/sergevsk-footer.svg",
+      "BaseSha256": null,
+      "Bytes": 871,
+      "Sha256": "34961f3d851071ad6da300300b23f98ab21f6c7710938a7bc6fedc0754422278",
+      "PreviousSha256": "34961f3d851071ad6da300300b23f98ab21f6c7710938a7bc6fedc0754422278"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/esc/sergevsk-header.svg",
+      "BaseSha256": null,
+      "Bytes": 866,
+      "Sha256": "56ae14bad3c8c45b07204cf09b26fd823bad3222a5dac9c1f38884cb23a0201f",
+      "PreviousSha256": "56ae14bad3c8c45b07204cf09b26fd823bad3222a5dac9c1f38884cb23a0201f"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-53X7A36I.js",
+      "BaseSha256": "29bc32a2186f658d860d1fba11becefcbbdc036cd14325dcfab491d6e019075a",
+      "Bytes": 248058,
+      "Sha256": "5fae7551e676b8dfd2fb9511efc437747b732771509861f29e223e6e79b44e90",
+      "PreviousSha256": "5fae7551e676b8dfd2fb9511efc437747b732771509861f29e223e6e79b44e90"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-5ZNIMSPB.js",
+      "BaseSha256": "28b787562be3c4061dfcaa84106caccc1eaae2fb8d80cb1f05a41dfbcf0f742a",
+      "Bytes": 6421,
+      "Sha256": "0a1e4b002c2eeaa6c7ad62d1eb971f8535781dc1cdd80eaf163bb9ea79f3c2a0",
+      "PreviousSha256": "0a1e4b002c2eeaa6c7ad62d1eb971f8535781dc1cdd80eaf163bb9ea79f3c2a0"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/gomazing-donate.js",
+      "BaseSha256": "16db9386a0e2958954f284c60839f5aa64424bcda47e7b60728d0976325924ab",
+      "PreviousSha256": "16db9386a0e2958954f284c60839f5aa64424bcda47e7b60728d0976325924ab",
+      "Bytes": 10159,
+      "Sha256": "b448e5160eca222847085c2537d473a7d40a854f8622892e822ea00232cbe296"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/auth/gomazing-logo--dark.svg",
+      "BaseSha256": "67f0455b1cbda89be8d6c96702bb33a31649f4ffa8c644e4cc39a840cdeb2cde",
+      "Bytes": 89779,
+      "Sha256": "64a3d8bbd403f6995bc65a5627911af8802c219e0bf4fef429b655145b7cd5b0",
+      "PreviousSha256": "64a3d8bbd403f6995bc65a5627911af8802c219e0bf4fef429b655145b7cd5b0"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/auth/gomazing-logo--white.svg",
+      "BaseSha256": "5ba57d3c10f102427c9ac8216b942c125b8a325083306b7e8aae5e876722a8e7",
+      "Bytes": 89779,
+      "Sha256": "64a3d8bbd403f6995bc65a5627911af8802c219e0bf4fef429b655145b7cd5b0",
+      "PreviousSha256": "64a3d8bbd403f6995bc65a5627911af8802c219e0bf4fef429b655145b7cd5b0"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/auth/gomazing-logo.svg",
+      "BaseSha256": "e1064dac00ea9a4d902a7e0bf2b987908688bf896220d29d795beca831e9a398",
+      "Bytes": 74475,
+      "Sha256": "86188d89ec145735812b6644ae36c5a6cb5f557aaa5505560efd4357dbc96e7b",
+      "PreviousSha256": "86188d89ec145735812b6644ae36c5a6cb5f557aaa5505560efd4357dbc96e7b"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/esc/logo.svg",
+      "BaseSha256": "a519670a84128805acc135504e275c7b0b1179f13c6e5056ad57ffb2126ce587",
+      "Bytes": 397059,
+      "Sha256": "80aa11b540825c93b49ba784d2851165af4022b6ae492d0697d88af3b0c4cc1b",
+      "PreviousSha256": "80aa11b540825c93b49ba784d2851165af4022b6ae492d0697d88af3b0c4cc1b"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/esc/sergevsk-footer.svg",
+      "BaseSha256": null,
+      "Bytes": 871,
+      "Sha256": "34961f3d851071ad6da300300b23f98ab21f6c7710938a7bc6fedc0754422278",
+      "PreviousSha256": "34961f3d851071ad6da300300b23f98ab21f6c7710938a7bc6fedc0754422278"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/esc/sergevsk-header.svg",
+      "BaseSha256": null,
+      "Bytes": 866,
+      "Sha256": "56ae14bad3c8c45b07204cf09b26fd823bad3222a5dac9c1f38884cb23a0201f",
+      "PreviousSha256": "56ae14bad3c8c45b07204cf09b26fd823bad3222a5dac9c1f38884cb23a0201f"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-53X7A36I.js",
+      "BaseSha256": "29bc32a2186f658d860d1fba11becefcbbdc036cd14325dcfab491d6e019075a",
+      "Bytes": 248058,
+      "Sha256": "5fae7551e676b8dfd2fb9511efc437747b732771509861f29e223e6e79b44e90",
+      "PreviousSha256": "5fae7551e676b8dfd2fb9511efc437747b732771509861f29e223e6e79b44e90"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-5ZNIMSPB.js",
+      "BaseSha256": "28b787562be3c4061dfcaa84106caccc1eaae2fb8d80cb1f05a41dfbcf0f742a",
+      "Bytes": 6421,
+      "Sha256": "0a1e4b002c2eeaa6c7ad62d1eb971f8535781dc1cdd80eaf163bb9ea79f3c2a0",
+      "PreviousSha256": "0a1e4b002c2eeaa6c7ad62d1eb971f8535781dc1cdd80eaf163bb9ea79f3c2a0"
+    },
+    {
+      "Path": "models/effects.fxp",
+      "BaseSha256": "5f8b7fabd83e349b266b56fdf8530ea6c63c08962af5e395890fba7c1c252983",
+      "Bytes": 3102588,
+      "Sha256": "01d6647f177c2140d5d44dd7e096d0811b7d47e27a0fce7be9784a93ca1cc279",
+      "PreviousSha256": "01d6647f177c2140d5d44dd7e096d0811b7d47e27a0fce7be9784a93ca1cc279"
+    },
+    {
+      "Path": "models/effects/effects.fxp",
+      "BaseSha256": "0f14219939be2e7c74b3a3470e010cdabcbb9d3445da77b80ca3f8d7b8a0eec7",
+      "Bytes": 3201299,
+      "Sha256": "22cc275c074b6c04252b0c9b3e11b58a847c0116c9d15a661e72a0cfd99320bd",
+      "PreviousSha256": "22cc275c074b6c04252b0c9b3e11b58a847c0116c9d15a661e72a0cfd99320bd"
+    },
+    {
+      "Path": "models/interface/loadScreen.txd",
+      "BaseSha256": "0d5e66280f550265a838e860da23009034966f961472fe1e8a0844c894a6f36a",
+      "Bytes": 145318612,
+      "Sha256": "f662d7a55787ff04e7f0228d0d4294ff32dc1ba668b605a233ff9e164892a4a7",
+      "PreviousSha256": "f662d7a55787ff04e7f0228d0d4294ff32dc1ba668b605a233ff9e164892a4a7"
+    }
+  ]
+}

@@ -5,16 +5,16 @@ using System.Text.RegularExpressions;
 
 namespace GoMazing;
 
-internal sealed record GamePatchFile(string Path, string? BaseSha256, long Bytes, string Sha256);
+internal sealed record GamePatchFile(string Path, string? BaseSha256, long Bytes, string Sha256, string? PreviousSha256 = null);
 
 internal sealed class GamePatch
 {
-    const string ResourceName = "Sergevsk.GamePatch";
-    static readonly Lazy<GamePatch> Embedded = new(Load);
+    static readonly Lazy<GamePatch> Embedded = new(() => Load("Sergevsk.GamePatch"));
+    static readonly Lazy<GamePatch> Released = new(() => Load("Sergevsk.GamePatch81"));
     static readonly HttpClient Client = new() { Timeout = TimeSpan.FromSeconds(15) };
     static readonly StringComparer Paths = StringComparer.OrdinalIgnoreCase;
 
-    sealed record Manifest(string BaseVersion, string Version, ReleasePart Archive, GamePatchFile[] Files);
+    sealed record Manifest(string BaseVersion, string Version, ReleasePart Archive, GamePatchFile[] Files, string? PreviousVersion = null);
     readonly Manifest manifest;
     readonly HashSet<string> affected;
 
@@ -22,6 +22,9 @@ internal sealed class GamePatch
     {
         manifest = JsonSerializer.Deserialize<Manifest>(metadata) ?? throw new InvalidDataException("Нет манифеста обновления.");
         if (!Updates.IsNewer(Updates.ParseVersion(Version), Updates.ParseVersion(BaseVersion)) ||
+            (manifest.PreviousVersion is string previous &&
+             (!Updates.IsNewer(Updates.ParseVersion(previous), Updates.ParseVersion(BaseVersion)) ||
+              !Updates.IsNewer(Updates.ParseVersion(Version), Updates.ParseVersion(previous)))) ||
             manifest.Archive.Bytes <= 0 || !IsHash(manifest.Archive.Sha256) || manifest.Files.Length == 0)
             throw new InvalidDataException("Некорректный манифест обновления игры.");
         Release.Validate(manifest.Archive.Url);
@@ -30,43 +33,51 @@ internal sealed class GamePatch
         {
             if (file.Path == Game.VersionFile || file.Path.Contains('\\') || file.Bytes <= 0 ||
                 !IsHash(file.Sha256) || (file.BaseSha256 is not null && !IsHash(file.BaseSha256)) ||
+                (file.PreviousSha256 is not null && !IsHash(file.PreviousSha256)) ||
                 !affected.Add(file.Path))
                 throw new InvalidDataException("Некорректный список файлов обновления.");
         }
     }
 
     internal static GamePatch Current => Embedded.Value;
+    internal static GamePatch? ForVersion(string? version) =>
+        version == Current.Version ? Current : version == Released.Value.Version ? Released.Value : null;
+    internal static GamePatch? ForVersion(Version version) =>
+        version == Updates.ParseVersion(Current.Version) ? Current :
+        version == Updates.ParseVersion(Released.Value.Version) ? Released.Value : null;
     internal string BaseVersion => manifest.BaseVersion;
     internal string Version => manifest.Version;
 
-    static GamePatch Load()
+    static GamePatch Load(string resourceName)
     {
-        using var source = typeof(GamePatch).Assembly.GetManifestResourceStream(ResourceName)
+        using var source = typeof(GamePatch).Assembly.GetManifestResourceStream(resourceName)
             ?? throw new InvalidDataException("Нет встроенного манифеста обновления игры.");
         using var buffer = new MemoryStream();
         source.CopyTo(buffer);
         return new(buffer.ToArray());
     }
 
-    internal async Task ConfirmManifest(Uri url, CancellationToken token)
+    internal async Task ConfirmManifest(Uri url, CancellationToken token, HttpClient? client = null)
     {
         var uri = Updates.ValidateManifest(url.AbsoluteUri);
         var fresh = new UriBuilder(uri);
         fresh.Query = (uri.Query.Length > 0 ? uri.Query.TrimStart('?') + "&" : "") +
             "v=" + DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-        using var response = await Client.GetAsync(fresh.Uri, HttpCompletionOption.ResponseHeadersRead, token);
+        using var response = await (client ?? Client).GetAsync(fresh.Uri, HttpCompletionOption.ResponseHeadersRead, token);
         response.EnsureSuccessStatusCode();
         using var input = await response.Content.ReadAsStreamAsync(token);
         byte[] remote = new byte[64 * 1024];
         int size = await input.ReadAtLeastAsync(remote, remote.Length, false, token);
         var published = size < remote.Length ? JsonSerializer.Deserialize<Manifest>(remote.AsSpan(0, size)) : null;
         if (published is null || published.BaseVersion != BaseVersion || published.Version != Version ||
+            published.PreviousVersion != manifest.PreviousVersion ||
             published.Archive != manifest.Archive || published.Files is null || !published.Files.SequenceEqual(manifest.Files))
             throw new InvalidDataException("Манифест игры на GitHub отличается от манифеста в лаунчере.");
     }
 
     internal async Task<int> DownloadAndApply(string folder, Server server, IProgress<Transfer> progress,
-        CancellationToken token, FileReport? report = null, bool replaceChanged = false, string? backupFolder = null)
+        CancellationToken token, FileReport? report = null, bool replaceChanged = false, string? backupFolder = null,
+        HttpClient? client = null)
     {
         var files = report == null ? manifest.Files : FilesForRepair(report, replaceChanged);
         if (files.Length == 0) return 0;
@@ -79,7 +90,7 @@ internal sealed class GamePatch
             Parts = [manifest.Archive], ArchiveBytes = manifest.Archive.Bytes, Sha256 = manifest.Archive.Sha256
         };
         var meter = new Installer(download, progress);
-        await Release.Fetch(download, part, meter.Report, token);
+        await Release.Fetch(download, part, meter.Report, token, client);
         int count = ApplyZip(folder, part, files, report == null, meter.Report, token, backupFolder);
         try { File.Delete(part); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         return count;
@@ -104,8 +115,8 @@ internal sealed class GamePatch
         GameShaders.EnsureGameClosed(root);
         string versionPath = Repair.SafePath(root, Game.VersionFile);
         string version = Game.ReadVersion(root) ?? BaseVersion;
-        if (upgrade ? version != BaseVersion && version != Version : version != Version)
-            throw new InvalidDataException($"Для этого пакета нужна игра {BaseVersion} или {Version}.");
+        if (version != Version && (!upgrade || (version != BaseVersion && version != manifest.PreviousVersion)))
+            throw new InvalidDataException($"Пакет {Version} не подходит для установленной игры {version}.");
 
         using var body = File.OpenRead(zip);
         if (body.Length != manifest.Archive.Bytes || !Matches(body, manifest.Archive.Sha256))
@@ -131,8 +142,9 @@ internal sealed class GamePatch
                 bool exists = File.Exists(destination);
                 if (!exists || !Matches(destination, file.Sha256))
                 {
-                    if (upgrade && (file.BaseSha256 is null ? exists : !exists || !Matches(destination, file.BaseSha256)))
-                        throw new IOException($"Файл {file.Path} отличается от версии {BaseVersion}. Проверьте файлы игры перед обновлением.");
+                    string? expected = version == manifest.PreviousVersion ? file.PreviousSha256 : file.BaseSha256;
+                    if (upgrade && (expected is null ? exists : !exists || !Matches(destination, expected)))
+                        throw new IOException($"Файл {file.Path} отличается от версии {version}. Проверьте файлы игры перед обновлением.");
                     var entry = archive.GetEntry(file.Path);
                     if (entry == null || entry.Length != file.Bytes)
                         throw new InvalidDataException($"Неверный размер файла {file.Path} в архиве.");

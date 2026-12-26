@@ -77,7 +77,7 @@
        </Button>
        <TextBlock x:Name="Elapsed" Visibility="Collapsed" Foreground="#DAE6FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Grid>
-      <TextBlock Text="LAUNCHER  0.2.2 beta" Foreground="#A1ADD2" HorizontalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
+      <TextBlock Text="LAUNCHER  0.2.3 beta" Foreground="#A1ADD2" HorizontalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
      </StackPanel>
     </Grid>
     <Grid Grid.Column="1" Margin="26,20,26,22">
