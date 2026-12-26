@@ -11,6 +11,43 @@ class UiTests
 {
     static void Click(Button b) => b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
     static void Check(bool ok) { if (!ok) throw new Exception("UI assertion failed"); }
+    static void WritePng(string path, int width, int height, byte shade)
+    {
+        var pixels = new byte[width * height];
+        Array.Fill(pixels, shade);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(BitmapSource.Create(width, height, 96, 96, PixelFormats.Gray8, null, pixels, width)));
+        using var output = File.Create(path);
+        encoder.Save(output);
+    }
+
+    static void CheckF1Help(string root)
+    {
+        string folder = Directory.CreateDirectory(Path.Combine(root, "gomazing")).FullName;
+        string target = Path.Combine(folder, "f1_help_overlay.png");
+        string replacement = Path.Combine(root, "replacement.png");
+        string wrongSize = Path.Combine(root, "wrong.png");
+        WritePng(target, 1920, 1080, 32);
+        WritePng(replacement, 1920, 1080, 64);
+        WritePng(wrongSize, 64, 64, 128);
+        byte[] original = File.ReadAllBytes(target);
+        var settings = new F1HelpWindow(root);
+        Check(settings.Preview.Source != null && !settings.RestoreButton.IsEnabled);
+        try { settings.Replace(wrongSize); throw new Exception("Wrong PNG size accepted"); }
+        catch (InvalidDataException) { }
+        Check(File.ReadAllBytes(target).SequenceEqual(original) && !File.Exists(target + ".original"));
+        settings.Replace(replacement);
+        Check(settings.RestoreButton.IsEnabled && File.ReadAllBytes(target).SequenceEqual(File.ReadAllBytes(replacement)));
+        WritePng(replacement, 1920, 1080, 128);
+        settings.Replace(replacement);
+        Check(File.ReadAllBytes(target + ".original").SequenceEqual(original));
+        settings.Close();
+        var reopened = new F1HelpWindow(root);
+        Check(reopened.RestoreButton.IsEnabled);
+        reopened.Restore();
+        Check(File.ReadAllBytes(target).SequenceEqual(original));
+        reopened.Close();
+    }
     static void Capture(MainWindow w, string file)
     {
         w.UpdateLayout();
@@ -30,6 +67,7 @@ class UiTests
             var app = new App(openMainWindow: false);
             app.InitializeComponent();
             app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+            CheckF1Help(root);
             var path = Path.Combine(root, "profile.json");
             var loaded = Server.Load();
             var config = loaded with { Updates = "" };

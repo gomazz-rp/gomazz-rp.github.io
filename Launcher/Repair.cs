@@ -151,7 +151,7 @@ public static class Repair
             throw new InvalidDataException($"SHA-256 или размер файла {entry.Relative} не совпали с оригиналом.");
     }
 
-    static string SafePath(string root, string relative)
+    internal static string SafePath(string root, string relative)
     {
         string path = root;
         foreach (string part in relative.Split(['/', '\\']))
@@ -165,7 +165,7 @@ public static class Repair
         return path;
     }
 
-    static void CheckLink(string path)
+    internal static void CheckLink(string path)
     {
         try
         {

@@ -22,6 +22,43 @@ try
         if (restored != 1 || !Game.Installed(root)) throw new Exception("Release repair failed");
         Console.WriteLine("Repaired the real launcher file from GitHub and verified SHA-256.");
     }
+    else if (args is ["--patch-check", var patchZip, var gameFolder])
+    {
+        var patch = GamePatch.Current;
+        if (Game.ReadVersion(gameFolder) != patch.BaseVersion) throw new Exception("A fresh base install is required.");
+        string starter = Path.Combine(gameFolder, Game.Starter);
+        byte[] expectedStarter = SHA256.HashData(File.ReadAllBytes(starter));
+        int changed = patch.ApplyLocal(gameFolder, patchZip, default);
+        if (changed == 0 || Game.ReadVersion(gameFolder) != patch.Version ||
+            !SHA256.HashData(File.ReadAllBytes(starter)).SequenceEqual(expectedStarter) ||
+            patch.ApplyLocal(gameFolder, patchZip, default) != 0)
+            throw new Exception("Game update did not install cleanly or could not be repeated.");
+        var baseReport = Integrity.Verify(gameFolder, server, new MonitorProgress(), default);
+        var report = patch.Verify(gameFolder, baseReport, default);
+        if (!report.Clean) throw new Exception("Updated game failed verification. " + report.Summary);
+        Console.WriteLine($"Game {patch.BaseVersion} → {patch.Version}, {changed} updated files. All {report.Count} files verified.");
+    }
+    else if (args is ["--patch-feed-check", var feedGameFolder, var expectedLauncher])
+    {
+        var feed = await Updates.Fetch(server, default) ?? throw new Exception("Update feed is disabled.");
+        var patch = GamePatch.Current;
+        var launcherVersion = Updates.ParseVersion(System.Diagnostics.FileVersionInfo.GetVersionInfo(expectedLauncher).FileVersion);
+        if (feed.Launcher != launcherVersion || feed.Game != Updates.ParseVersion(patch.Version) ||
+            Game.ReadVersion(feedGameFolder) != patch.BaseVersion)
+            throw new Exception("Unexpected version in the update feed or in the base install.");
+        string launcherPath = Path.Combine(root, "launcher.exe");
+        await Updates.Download(feed.LauncherUri, launcherPath, new MonitorProgress(), default);
+        using (var downloaded = File.OpenRead(launcherPath))
+        using (var local = File.OpenRead(expectedLauncher))
+            if (!SHA256.HashData(downloaded).SequenceEqual(SHA256.HashData(local)))
+                throw new Exception("Downloaded launcher differs from the release build.");
+        await patch.ConfirmManifest(feed.GameManifestUri, default);
+        int changed = await patch.DownloadAndApply(feedGameFolder, server, new MonitorProgress(), default);
+        if (changed == 0 || Game.ReadVersion(feedGameFolder) != patch.Version ||
+            !patch.Verify(feedGameFolder, new FileReport(0, [], [], []), default).Clean)
+            throw new Exception("Fetched game update did not install cleanly.");
+        Console.WriteLine($"Public update delivered launcher {feed.Launcher} and game {patch.Version} ({changed} files).");
+    }
     else if (args.Length != 0)
     {
         var path = await new Installer(server, new MonitorProgress()).Install(root, args[0], default);

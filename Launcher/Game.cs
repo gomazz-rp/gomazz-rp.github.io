@@ -45,7 +45,7 @@ public sealed record Server(string Host, int Port, ReleasePart[] Parts, string U
     }
 }
 
-public record Profile(string Nick = "", string Folder = "", bool Motion = true, bool Snow = true)
+public record Profile(string Nick = "", string Folder = "", bool Motion = true, bool Snow = true, bool Shaders = false)
 {
     public static readonly string Settings = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "GoMazingLauncher", "profile.json");

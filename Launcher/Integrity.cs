@@ -51,9 +51,9 @@ public static class Integrity
             string relative = catalog.ReadString();
             long size = catalog.ReadInt64();
             var expected = catalog.ReadBytes(32);
-            string file = Path.Combine(directory,relative);
             try
             {
+                string file = GameShaders.VerificationPath(directory, relative, expected);
                 using var input = new FileStream(file,FileMode.Open,FileAccess.Read,FileShare.Read);
                 if (input.Length != size) result.Changed.Add(relative);
                 else

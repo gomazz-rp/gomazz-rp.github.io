@@ -41,6 +41,7 @@ public partial class MainWindow : Window
         Nick.Text = player.Nick;
         Motion.IsChecked = player.Motion;
         SnowCheck.IsChecked = player.Snow;
+        ShadersCheck.IsChecked = player.Shaders;
         SetupSnow();
         Site.Visibility = ShowIf(!string.IsNullOrWhiteSpace(server.Website));
         Refresh();
@@ -200,6 +201,12 @@ public partial class MainWindow : Window
         ApplySnow();
     }
 
+    void ToggleShaders(object sender, RoutedEventArgs e)
+    {
+        Store(player with { Shaders = ShadersCheck.IsChecked == true });
+        ShadersCheck.IsChecked = player.Shaders;
+    }
+
     sealed class Snowflake
     {
         public Ellipse Shape = null!;
@@ -352,7 +359,9 @@ public partial class MainWindow : Window
         {
             Action.IsEnabled = false;
             Caption.Text = "Запуск…";
-            using var process = Process.Start(Game.Command(server, player)) ?? throw new IOException("Не удалось запустить игру.");
+            var command = Game.Command(server, player);
+            GameShaders.Apply(player.Folder, player.Shaders);
+            using var process = Process.Start(command) ?? throw new IOException("Не удалось запустить игру.");
             await Task.Delay(1200);
             WindowState = WindowState.Minimized;
         }
@@ -367,6 +376,7 @@ public partial class MainWindow : Window
         Preferences.Visibility = ShowIf(settings);
         Preferences.IsEnabled = active == null;
         CheckFiles.IsEnabled = Directory.Exists(player.Folder);
+        EditF1Help.IsEnabled = Game.Installed(player.Folder);
         Cloud.Visibility = ShowIf(available && active == null);
         Local.Visibility = ShowIf(active == null);
         PanelTitle.Text = settings ? "Настройки" : "Установка игры";
@@ -381,6 +391,13 @@ public partial class MainWindow : Window
     }
 
     void ClosePanel() { Overlay.Visibility = Visibility.Collapsed; Main.IsEnabled = true; }
+    void EditHelpOverlay(object sender, RoutedEventArgs e)
+    {
+        if (active != null || !Game.Installed(player.Folder)) return;
+        try { new F1HelpWindow(player.Folder) { Owner = this }.ShowDialog(); }
+        catch (Exception ex) { Error(ex); }
+    }
+
     void Back(object sender, RoutedEventArgs e) => ClosePanel();
     void Dismiss(object sender, MouseButtonEventArgs e) { if (e.OriginalSource == Overlay) ClosePanel(); }
     void KeyPressed(object sender, KeyEventArgs e) { if (e.Key == Key.Escape && Overlay.IsVisible) ClosePanel(); }
@@ -492,17 +509,40 @@ public partial class MainWindow : Window
         if (active != null) return;
         string folder = player.Folder;
         if (!Game.Installed(folder)) return;
-        Server updated;
-        try { updated = await Updates.FetchManifest(server, info.GameManifestUri, CancellationToken.None); }
+        var patch = GamePatch.Current;
+        bool usePatch = Updates.ParseVersion(patch.Version) == info.Game;
+        Server updated = server;
+        try
+        {
+            if (usePatch)
+            {
+                GameShaders.EnsureGameClosed(folder);
+                await patch.ConfirmManifest(info.GameManifestUri, CancellationToken.None);
+            }
+            else
+            {
+                updated = await Updates.FetchManifest(server, info.GameManifestUri, CancellationToken.None);
+                if (Updates.ParseVersion(updated.GameVersion) != info.Game)
+                    throw new InvalidDataException("Версия в манифесте игры не совпадает с версией в канале обновлений.");
+            }
+        }
         catch (Exception ex) { Error(ex); return; }
         using var cts = active = new CancellationTokenSource();
         var progress = StartMeter(cts, updated.ArchiveBytes);
-        var install = new Installer(updated, progress);
         try
         {
             Feedback.Text = $"Обновление игры до версии {info.Game}…";
-            var path = await Task.Run(() => install.Update(folder, null, cts.Token));
-            if (Store(player with { Folder = path })) Feedback.Text = $"Игра обновлена до версии {updated.GameVersion}";
+            if (usePatch)
+            {
+                await Task.Run(() => patch.DownloadAndApply(folder, server, progress, cts.Token));
+                Feedback.Text = $"Игра обновлена до версии {patch.Version}";
+            }
+            else
+            {
+                var install = new Installer(updated, progress);
+                var path = await Task.Run(() => install.Update(folder, null, cts.Token));
+                if (Store(player with { Folder = path })) Feedback.Text = $"Игра обновлена до версии {updated.GameVersion}";
+            }
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested) { Feedback.Text = "Обновление игры отменено"; }
         catch (OperationCanceledException) { Error(new IOException("Истекло время ожидания. Повторите загрузку.")); }
@@ -514,7 +554,9 @@ public partial class MainWindow : Window
     {
         if (active != null || !Directory.Exists(player.Folder)) return;
         string folder = player.Folder;
-        if (Game.ReadVersion(folder) is string version && !version.Equals(server.GameVersion, StringComparison.OrdinalIgnoreCase))
+        string? version = Game.ReadVersion(folder);
+        var patch = version == GamePatch.Current.Version ? GamePatch.Current : null;
+        if (patch == null && version != null && !version.Equals(server.GameVersion, StringComparison.OrdinalIgnoreCase))
         {
             Error(new InvalidDataException($"В лаунчер встроен каталог для игры {server.GameVersion}. В выбранной папке установлена версия {version}."));
             return;
@@ -526,7 +568,11 @@ public partial class MainWindow : Window
         var progress = StartMeter(cts,server.UnpackedBytes);
         try
         {
-            var report = await Task.Run(() => Integrity.Verify(folder, server, progress, cts.Token));
+            var report = await Task.Run(() =>
+            {
+                var found = Integrity.Verify(folder, server, progress, cts.Token);
+                return patch?.Verify(folder, found, cts.Token) ?? found;
+            });
             if (report.Clean)
             {
                 Feedback.Text = "Все файлы совпадают с оригиналом";
@@ -551,7 +597,13 @@ public partial class MainWindow : Window
                 if (MessageBox.Show(this, "Закройте игру, затем нажмите «ОК». Файлы без доступа будут пропущены.",
                     "Восстановление файлов", MessageBoxButton.OKCancel) != MessageBoxResult.OK) return;
                 var source = server;
-                int restored = await Task.Run(() => Repair.Restore(folder, source, report, replace, backup, progress, cts.Token));
+                int restored = await Task.Run(async () =>
+                {
+                    var baseReport = patch?.WithoutPatchFiles(report) ?? report;
+                    int count = await Repair.Restore(folder, source, baseReport, replace, backup, progress, cts.Token);
+                    if (patch != null) count += await patch.DownloadAndApply(folder, source, progress, cts.Token, report, replace, backup);
+                    return count;
+                });
                 Feedback.Text = $"Восстановлено файлов: {restored}";
                 MessageBox.Show(this, Feedback.Text + (replace ? $"\n\nРезервные копии:\n{backup}" : ""), "Восстановление файлов");
             }
