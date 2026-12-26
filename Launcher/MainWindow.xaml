@@ -77,13 +77,13 @@
        </Button>
        <TextBlock x:Name="Elapsed" Visibility="Collapsed" Foreground="#DAE6FF" HorizontalAlignment="Center" VerticalAlignment="Center"/>
       </Grid>
-      <TextBlock Text="LAUNCHER  0.2.3 beta" Foreground="#A1ADD2" HorizontalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
+      <TextBlock x:Name="LauncherVersion" Foreground="#A1ADD2" HorizontalAlignment="Center" FontSize="13" FontWeight="SemiBold"/>
      </StackPanel>
     </Grid>
     <Grid Grid.Column="1" Margin="26,20,26,22">
      <Border VerticalAlignment="Top" Height="76" Background="Transparent" MouseLeftButtonDown="Drag"/>
      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
-      <Button Style="{StaticResource Icon}" Content="&#xE713;" Background="#B5061033" Click="Settings" ToolTip="Настройки"/>
+      <Button x:Name="SettingsButton" Style="{StaticResource Icon}" Content="&#xE713;" Background="#B5061033" Click="Settings" ToolTip="Настройки"/>
       <Button Style="{StaticResource Icon}" Content="&#xE921;" Background="#B5061033" Margin="8,0" Click="Minimize" ToolTip="Свернуть в трей"/>
       <Button Style="{StaticResource Icon}" Content="&#xE8BB;" Background="#B5061033" Click="Quit" ToolTip="Закрыть"/>
      </StackPanel>
@@ -198,6 +198,7 @@
    </Grid>
    <Grid x:Name="Overlay" Background="#B3070B14" Visibility="Collapsed" MouseLeftButtonDown="Dismiss">
     <Border x:Name="Panel" Width="450" VerticalAlignment="Center" Background="#151C2B" CornerRadius="20" Padding="30" BorderThickness="1" BorderBrush="#38FFFFFF">
+     <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="680">
      <StackPanel>
       <Grid>
        <TextBlock x:Name="PanelTitle" FontSize="23" FontWeight="Bold"/>
@@ -207,7 +208,13 @@
       <StackPanel x:Name="Preferences">
        <CheckBox x:Name="Motion" Foreground="White" Margin="0,0,0,17" Content="Плавные анимации" Click="ToggleMotion"/>
        <CheckBox x:Name="SnowCheck" Foreground="White" Margin="0,0,0,17" Content="Снег за окном" Click="ToggleSnow"/>
-       <CheckBox x:Name="ShadersCheck" Foreground="White" Margin="0,0,0,17" Content="Улучшенная графика (ENB)" ToolTip="Применяется при следующем запуске игры из лаунчера" Click="ToggleShaders"/>
+       <Button x:Name="GraphicsButton" Content="Графика и производительность" Click="OpenGraphics" Height="42" Margin="0,0,0,8"/>
+       <Button x:Name="CheckUpdatesButton" Content="Проверить обновления" Click="ManualCheck" Height="42" Margin="0,0,0,4"/>
+       <TextBlock x:Name="UpdateStatus" TextWrapping="Wrap" Foreground="#C5D1E6" FontSize="13" Margin="0,2,0,8" Visibility="Collapsed"/>
+       <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+        <Button x:Name="InstallLauncherButton" Content="Обновить лаунчер" Click="ApplyLauncherUpdate" Height="38" Padding="10,0" Margin="0,0,8,0" Visibility="Collapsed"/>
+        <Button x:Name="InstallGameButton" Content="Обновить игру" Click="ApplyGameUpdate" Height="38" Padding="10,0" Visibility="Collapsed"/>
+       </StackPanel>
        <Button x:Name="CheckFiles" Content="Проверить файлы" Click="VerifyFiles" Height="46" Margin="0,0,0,10"/>
        <Button x:Name="EditF1Help" Content="Подсказка в игре (F1)" Click="EditHelpOverlay" Height="46" Margin="0,0,0,10"/>
        <Button Content="Выбрать папку с игрой" Click="PickExisting" Height="46" Margin="0,0,0,10"/>
@@ -215,6 +222,7 @@
       <Button x:Name="Cloud" Content="Скачать с GitHub" Click="FromCloud" Height="48" Background="#385BC5" Margin="0,0,0,10"/>
       <Button x:Name="Local" Content="Установить из ZIP на компьютере" Click="FromZip" Height="48"/>
      </StackPanel>
+     </ScrollViewer>
     </Border>
    </Grid>
   </Grid>

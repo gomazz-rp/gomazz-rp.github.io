@@ -10,6 +10,7 @@ internal sealed record GamePatchFile(string Path, string? BaseSha256, long Bytes
 internal sealed class GamePatch
 {
     static readonly Lazy<GamePatch> Embedded = new(() => Load("Sergevsk.GamePatch"));
+    static readonly Lazy<GamePatch> Rebrand = new(() => Load("Sergevsk.GamePatch83"));
     static readonly Lazy<GamePatch> Released = new(() => Load("Sergevsk.GamePatch81"));
     static readonly HttpClient Client = new() { Timeout = TimeSpan.FromSeconds(15) };
     static readonly StringComparer Paths = StringComparer.OrdinalIgnoreCase;
@@ -41,12 +42,16 @@ internal sealed class GamePatch
 
     internal static GamePatch Current => Embedded.Value;
     internal static GamePatch? ForVersion(string? version) =>
-        version == Current.Version ? Current : version == Released.Value.Version ? Released.Value : null;
+        version == Current.Version ? Current : version == Released.Value.Version ? Released.Value :
+        version == Rebrand.Value.Version ? Rebrand.Value : null;
     internal static GamePatch? ForVersion(Version version) =>
         version == Updates.ParseVersion(Current.Version) ? Current :
-        version == Updates.ParseVersion(Released.Value.Version) ? Released.Value : null;
+        version == Updates.ParseVersion(Released.Value.Version) ? Released.Value :
+        version == Updates.ParseVersion(Rebrand.Value.Version) ? Rebrand.Value : null;
     internal string BaseVersion => manifest.BaseVersion;
     internal string Version => manifest.Version;
+    internal GamePatch? Predecessor => BaseVersion == Current.Version ? Current : null;
+    internal bool Accepts(string version) => version == BaseVersion || version == manifest.PreviousVersion;
 
     static GamePatch Load(string resourceName)
     {
@@ -77,8 +82,10 @@ internal sealed class GamePatch
 
     internal async Task<int> DownloadAndApply(string folder, Server server, IProgress<Transfer> progress,
         CancellationToken token, FileReport? report = null, bool replaceChanged = false, string? backupFolder = null,
-        HttpClient? client = null)
+        HttpClient? client = null, GamePatch? installedPatch = null)
     {
+        if (installedPatch != null && (report == null || installedPatch.Predecessor != this))
+            throw new InvalidDataException("Пакет восстановления не соответствует установленной версии.");
         var files = report == null ? manifest.Files : FilesForRepair(report, replaceChanged);
         if (files.Length == 0) return 0;
         string part = Path.Combine(folder, ".sergevsk-patch-" + manifest.Archive.Sha256[..16] + ".part");
@@ -91,7 +98,7 @@ internal sealed class GamePatch
         };
         var meter = new Installer(download, progress);
         await Release.Fetch(download, part, meter.Report, token, client);
-        int count = ApplyZip(folder, part, files, report == null, meter.Report, token, backupFolder);
+        int count = ApplyZip(folder, part, files, report == null, meter.Report, token, backupFolder, installedPatch);
         try { File.Delete(part); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
         return count;
     }
@@ -107,15 +114,15 @@ internal sealed class GamePatch
         ApplyZip(folder, zip, manifest.Files, true, (_, _, _) => { }, token);
 
     int ApplyZip(string folder, string zip, GamePatchFile[] files, bool upgrade, Action<string, long, long> progress,
-        CancellationToken token, string? backupFolder = null)
+        CancellationToken token, string? backupFolder = null, GamePatch? installedPatch = null)
     {
         string root = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
         if (!Game.Installed(root)) throw new DirectoryNotFoundException("Не найдена папка установленной игры.");
         Repair.CheckLink(root);
-        GameShaders.EnsureGameClosed(root);
+        GameShaders.EnsureGameClosed(root, "Закройте игру перед обновлением файлов.");
         string versionPath = Repair.SafePath(root, Game.VersionFile);
-        string version = Game.ReadVersion(root) ?? BaseVersion;
-        if (version != Version && (!upgrade || (version != BaseVersion && version != manifest.PreviousVersion)))
+        string version = Game.ReadVersion(root) ?? (Predecessor == null ? BaseVersion : "8.0");
+        if (version != (installedPatch?.Version ?? Version) && (!upgrade || !Accepts(version)))
             throw new InvalidDataException($"Пакет {Version} не подходит для установленной игры {version}.");
 
         using var body = File.OpenRead(zip);
@@ -158,7 +165,7 @@ internal sealed class GamePatch
                 progress("Проверка обновления игры", done, total);
             }
             token.ThrowIfCancellationRequested();
-            GameShaders.EnsureGameClosed(root);
+            GameShaders.EnsureGameClosed(root, "Закройте игру перед обновлением файлов.");
             foreach (var (file, staged) in ready)
             {
                 string destination = Repair.SafePath(root, file.Path);

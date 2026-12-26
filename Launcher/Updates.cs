@@ -1,12 +1,13 @@
 using System.Diagnostics;
 using System.Net.Http.Headers;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 
 namespace GoMazing;
 
-public sealed record UpdateInfo(Version Launcher, Version Game, Uri LauncherUri, Uri GameManifestUri);
+public sealed record UpdateInfo(Version Launcher, Version Game, Uri LauncherUri, Uri GameManifestUri, string? LauncherSha256 = null);
 
 public static class Updates
 {
@@ -52,7 +53,10 @@ public static class Updates
         string[] lines = text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n')
             .Select(l => l.Trim().TrimStart('\uFEFF')).Where(l => l.Length > 0).ToArray();
         if (lines.Length < 4) throw new InvalidDataException("В обновления.txt должно быть четыре строки.");
-        return new(ParseVersion(lines[0]), ParseVersion(lines[1]), ValidateLauncher(lines[2]), ValidateManifest(lines[3]));
+        string? sha256 = lines.Length >= 5 ? lines[4] : null;
+        if (sha256 != null && !Regex.IsMatch(sha256, @"\A[A-Fa-f0-9]{64}\z"))
+            throw new InvalidDataException("Неверная контрольная сумма лаунчера.");
+        return new(ParseVersion(lines[0]), ParseVersion(lines[1]), ValidateLauncher(lines[2]), ValidateManifest(lines[3]), sha256);
     }
 
     public static async Task<UpdateInfo?> Fetch(Server server, CancellationToken token, HttpClient? client = null)
@@ -98,7 +102,7 @@ public static class Updates
         };
     }
 
-    public static async Task Download(Uri uri, string path, IProgress<Transfer> progress, CancellationToken token, HttpClient? client = null)
+    public static async Task Download(Uri uri, string path, IProgress<Transfer> progress, CancellationToken token, HttpClient? client = null, string? sha256 = null)
     {
         ValidateLauncher(uri.AbsoluteUri);
         using var request = new HttpRequestMessage(HttpMethod.Get, uri);
@@ -127,6 +131,13 @@ public static class Updates
         byte[] mz = new byte[2];
         if (check.Read(mz, 0, 2) != 2 || mz[0] != (byte)'M' || mz[1] != (byte)'Z')
             throw new InvalidDataException("Полученный файл обновления не является программой.");
+        if (sha256 != null)
+        {
+            check.Position = 0;
+            byte[] digest = await SHA256.HashDataAsync(check, token);
+            if (!Convert.ToHexString(digest).Equals(sha256, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException("Контрольная сумма лаунчера не совпала.");
+        }
     }
 }
 
@@ -137,19 +148,23 @@ public static class SelfUpdate
         if (!File.Exists(newExe)) throw new FileNotFoundException("Файл обновления не найден.", newExe);
         string qNew = Quote(newExe), qCur = Quote(currentExe);
         int pid = Environment.ProcessId;
+        string directory = Quote(Path.GetDirectoryName(currentExe) ?? ".");
+        string staged = Quote(Path.Combine(Path.GetDirectoryName(currentExe) ?? ".", $".sergevsk-launcher-{Guid.NewGuid():N}.pending"));
         string script =
-            "Start-Sleep -Milliseconds 700; " +
-            $"Wait-Process -Id {pid} -ErrorAction SilentlyContinue; " +
-            "Start-Sleep -Milliseconds 300; " +
-            "for ($i = 0; $i -lt 20; $i++) { try { Copy-Item -LiteralPath " + qNew + " -Destination " + qCur +
-            " -Force -ErrorAction Stop; break } catch { Start-Sleep -Milliseconds 300 } }; " +
-            "Start-Process -FilePath " + qCur + " -WorkingDirectory " + Quote(Path.GetDirectoryName(currentExe) ?? ".") + "; " +
-            "Remove-Item -LiteralPath " + qNew + " -Force -ErrorAction SilentlyContinue";
+            $"Wait-Process -Id {pid} -ErrorAction SilentlyContinue; $ErrorActionPreference = 'Stop'; " +
+            $"$source = {qNew}; $target = {qCur}; $staged = {staged}; " +
+            "try { Copy-Item -LiteralPath $source -Destination $staged; " +
+            "for ($i = 0; ; $i++) { try { [IO.File]::Replace($staged, $target, [NullString]::Value, $true); break } " +
+            "catch { if ($i -ge 19) { throw }; Start-Sleep -Milliseconds 300 } } } " +
+            "catch { Add-Type -AssemblyName System.Windows.Forms; " +
+            "[void][System.Windows.Forms.MessageBox]::Show('Не удалось заменить лаунчер. Повторите обновление.', 'Sergevsk Online') } " +
+            "finally { Remove-Item -LiteralPath $staged, $source -Force -ErrorAction SilentlyContinue }; " +
+            $"Start-Process -FilePath $target -WorkingDirectory {directory}";
         string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
         var psi = new ProcessStartInfo("powershell.exe",
-            $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -WindowStyle Hidden -EncodedCommand {encoded}")
+            $"-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand {encoded}")
         { UseShellExecute = false, CreateNoWindow = true, WindowStyle = ProcessWindowStyle.Hidden };
-        Process.Start(psi)?.Dispose();
+        using var updater = Process.Start(psi) ?? throw new IOException("Не удалось запустить установщик обновления.");
     }
 
     static string Quote(string value) => "'" + value.Replace("'", "''") + "'";

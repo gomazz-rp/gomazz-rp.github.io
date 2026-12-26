@@ -8,9 +8,10 @@
   <ItemGroup>
     <Compile Include="../Launcher/Game.cs;../Launcher/Installer.cs;../Launcher/Release.cs;../Launcher/Updates.cs;../Launcher/Live.cs" />
     <None Include="../Launcher/server.json" CopyToOutputDirectory="Always" />
-    <Compile Include="../Launcher/Integrity.cs;../Launcher/Repair.cs;../Launcher/GameShaders.cs;../Launcher/GamePatch.cs" />
+    <Compile Include="../Launcher/Integrity.cs;../Launcher/Repair.cs;../Launcher/GameShaders.cs;../Launcher/GraphicsConfig.cs;../Launcher/GamePatch.cs" />
     <EmbeddedResource Include="../Launcher/Assets/ranges.gz" LogicalName="Sergevsk.Ranges" />
     <EmbeddedResource Include="../Launcher/Assets/files.gz" LogicalName="Gomazing.Files" />
+    <EmbeddedResource Include="../game-8.3.json" LogicalName="Sergevsk.GamePatch83" />
     <EmbeddedResource Include="../game-8.2.json" LogicalName="Sergevsk.GamePatch" />
     <EmbeddedResource Include="../game-8.1.json" LogicalName="Sergevsk.GamePatch81" />
   </ItemGroup>

@@ -123,7 +123,7 @@ internal static class GameShaders
         return Convert.ToHexString(SHA256.HashData(stream)).Equals(expectedHash, StringComparison.Ordinal);
     }
 
-    internal static void EnsureGameClosed(string folder)
+    internal static void EnsureGameClosed(string folder, string message = "Закройте игру перед переключением шейдеров.")
     {
         string fullFolder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
         var runningProcesses = Process.GetProcessesByName("gta_sa")
@@ -136,7 +136,7 @@ internal static class GameShaders
                 try { runningPath = game.MainModule?.FileName; }
                 catch (Exception ex) when (ex is InvalidOperationException or Win32Exception) { continue; }
                 if (string.Equals(Path.GetDirectoryName(runningPath), fullFolder, StringComparison.OrdinalIgnoreCase))
-                    throw new IOException("Закройте игру перед переключением шейдеров.");
+                    throw new IOException(message);
             }
         }
     }

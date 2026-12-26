@@ -7,8 +7,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Sergevsk Online</AssemblyName>
     <RootNamespace>GoMazing</RootNamespace>
-    <Version>0.2.3</Version>
-    <InformationalVersion>0.2.3 beta</InformationalVersion>
+    <Version>0.2.4</Version>
+    <InformationalVersion>0.2.4 beta</InformationalVersion>
     <ApplicationIcon Condition="Exists('Assets\logo.ico')">Assets\logo.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
@@ -19,6 +19,7 @@
     <InternalsVisibleTo Include="UiTests" />
     <EmbeddedResource Include="server.json" />
     <EmbeddedResource Include="Assets\files.gz" LogicalName="Gomazing.Files" />
+    <EmbeddedResource Include="..\game-8.3.json" LogicalName="Sergevsk.GamePatch83" />
     <EmbeddedResource Include="..\game-8.2.json" LogicalName="Sergevsk.GamePatch" />
     <EmbeddedResource Include="..\game-8.1.json" LogicalName="Sergevsk.GamePatch81" />
     <None Update="server.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" />

@@ -1,0 +1,659 @@
+{
+  "BaseVersion": "8.2",
+  "Version": "8.3",
+  "Archive": {
+    "Url": "https://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/game-8.3/sergevsk-online-8.3-candidate.zip",
+    "Bytes": 7099728,
+    "Sha256": "9f715f3db0490ba7275296a45d59f8658ca9dbce64effa2153b3fc1286342e5b"
+  },
+  "Files": [
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/backgrounds/gomazing-mask.svg",
+      "BaseSha256": "d19cdfebce705e8e3a02b241deab1d87b6bbb57f08e3675b3f5a51a22faf74fa",
+      "Bytes": 631,
+      "Sha256": "673753483138f596f2210157d4b455fd77f38dd5bf01c509c6e211d4311f7aa0"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/backgrounds/gomazing-online.svg",
+      "BaseSha256": "ac81cd41c65acd713511a327ea4dd87b9221c1d4d1b12e8f737b22d506001fe6",
+      "Bytes": 380,
+      "Sha256": "b6501806b4d4a1142998204c156a496e3fe58ab8ea62bcda868f0c706c1a4beb"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/balance-currencies/gomazing-crop.png",
+      "BaseSha256": "8be19b5dbc3884287bffe9c0afe998dcc063b9dd19365cf4906146b5a2792f40",
+      "Bytes": 15770,
+      "Sha256": "0eb5d69b7df11071fc733f7e32cb62236f44fe07094a32aac767df00ed1fe3e6"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/balance-currencies/gomazing.png",
+      "BaseSha256": "6d194730c9d7fae7d14cc023b439808a1f7fdb683347cb7421c54562f098fe17",
+      "Bytes": 1428,
+      "Sha256": "44b726ed585fdea015eaf856647e9e5477a5e837f9fb533b927f619655897791"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/brand/about-banner.svg",
+      "BaseSha256": "18019ae2931f7a572527f36e9f2ba6dea97c6604d1807fb52595c130109336e2",
+      "Bytes": 939591,
+      "Sha256": "3b32768ede3e064d26d9e1424ca3d377383240e580e20b32461657ed9b70de96"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/brand/case-1.svg",
+      "BaseSha256": "4b0a1439256e7ddaf600e26a9ec9a9ec863dce9b7cb0aa60a8c8ca48bcef848c",
+      "Bytes": 1227,
+      "Sha256": "8d6461a73da220a5f5d60916675259b607f903e61e46e44b5f2a18d393ebe01a"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/brand/case-2.svg",
+      "BaseSha256": "4b80dff8abda4e8df10d46a2d3ef8dc5072dec29c4143449c3db71efb53d33ee",
+      "Bytes": 1229,
+      "Sha256": "6558c3af7f08704b7a291342dd992c94e4478f630682c58f5855f5ff49572d55"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/brand/catalog-plate.svg",
+      "BaseSha256": "5bb1090af95ab1e7ad6d2c39755e55fad1a5e33446f565fefd75afe936bd88e1",
+      "Bytes": 687,
+      "Sha256": "2a79970c264e448ea5ce4d9a5a6ffffeeb868a93d4af6244509166083c6244a0"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/brand/g-light.svg",
+      "BaseSha256": "b2ab3c90ed5dfe377cb77b99a7e041cd1ee79a9901d5794334f3fca1f7934ede",
+      "Bytes": 204,
+      "Sha256": "24c8b6813425c6114e25f51881f83f90e056b4d0f7353fccf37a8bd7a18853bf"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/brand/gomazing-moon.png",
+      "BaseSha256": "6c9f3a4f0e202615513d0cef324ea7721c80f22ef28f9d24ffbc268713cd5c2a",
+      "Bytes": 56207,
+      "Sha256": "c412574788d2f558fe03e534b25257b4f410e30d846facb0f55db7af91ed618c"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/brand/gomazing-moon.svg",
+      "BaseSha256": "4a041fc473cb70959cd6dda72c2bdd6201205e8c180ca051b9dc6fcadf00afe9",
+      "Bytes": 416,
+      "Sha256": "bf4f2c8d4d1f716ddebc5f3cab79724772f48771d2e2781f4e14cc07ad07b3b4"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/cases/headers/case--gomazing-1.png",
+      "BaseSha256": "d70f96bb9495b12f14737c04a535e351103a4735d8e12d48c2f5a0f1908a7a3e",
+      "Bytes": 8773,
+      "Sha256": "cf66a061cd727d4ce05fdfd2233003417f65231e90ba164bb38d92db4fe6fe66"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/cases/headers/case--gomazing-2.png",
+      "BaseSha256": "7d13e3de2b73161bb6fd2ea97883a9fd2f861abe655ddef0f5004362924b1345",
+      "Bytes": 7767,
+      "Sha256": "ff35f748d2515a5c27e1ed62256c0e6302c344be58110400c7d3c155a3f7e256"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/casino/slot-machine/gomazing-jackpot-banner.png",
+      "BaseSha256": "71c37ca54560ccd97ee2e71ddc02a336747a597ddcb6b4aed43ff9922ab38885",
+      "Bytes": 191063,
+      "Sha256": "19192f63549aced64f69eeefd33ba2662eda8c755e217395b7448499c0bdd449"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/icons/backpack-gomazing.svg",
+      "BaseSha256": "fedb65be1c04cc02a251db643efc914c13d71e295cda60dcae137ce2bb5879e4",
+      "Bytes": 1124,
+      "Sha256": "95d95ebaa78251a75fd6a2e2f0086d572f08b04e277e4cf2c6bd5ab4e1562c4c"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/icons/gomazing-coin--white.png",
+      "BaseSha256": "1ea12bc7d7adf4a9d6b58acabce9fd4bc200398e83e4c99dfdc3ea19a0d52624",
+      "Bytes": 8161,
+      "Sha256": "c9909d44c38143b72809c8c444b7a7243a5bbe2b4ad7a235050d905b08638fee"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/icons/gomazing-coin--yellow.png",
+      "BaseSha256": "ad1234d39124ca7d0c281b55609b612031028e6333238935f49425273d4e5169",
+      "Bytes": 9319,
+      "Sha256": "2a8e7f16c703c695e7cafe7ae0a8e2a7214f6ec53b770dffa8f6d5a11edfd5d3"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/inventory/items/case-gomazing-1.png",
+      "BaseSha256": "f6fcf5e2d38aa1df7d74021ad15037fb7c5e8b40e3e0007305479e0050464b9a",
+      "Bytes": 85717,
+      "Sha256": "eaeb2f56200aad74c93c41539ae3e8143678c45e1ff3a4d126ecd0b1c3280492"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/inventory/items/case-gomazing-2.png",
+      "BaseSha256": "d83d94e7448b33999c5fc14052a3dd02d9fbbea433a683436abf88499515cbbc",
+      "Bytes": 85079,
+      "Sha256": "824176761eaed30192d436f63241168eaa8d1a1b1acea12ca2a308a6d1f2d8c5"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/inventory/items/gomazing-coin.png",
+      "BaseSha256": "c61d187d3b16f89baa74beb68176bea0d3f3f52ca950160448eda2ecaf7fefc0",
+      "Bytes": 81245,
+      "Sha256": "d5d3092ae9a43597cdde61be28b6aaf6dba22bcec6517d00f2669ab352fcf801"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/inventory/items/multitool.png",
+      "BaseSha256": "e60439a9e2cd4454d8d57c2504d3411f7a77aaa302ec76ef199e0c102d050909",
+      "Bytes": 155973,
+      "Sha256": "c6e5e15aa81e85e55fd742776afe83d0013c0342ebd801a562fa32b01ca018e9"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/logotypes/gomazing-online.svg",
+      "BaseSha256": "266d055b4d9ef4f731379eb60e8ac12242ff587f680637a31befc951a57f0c24",
+      "Bytes": 380,
+      "Sha256": "aaf7b3611cf45c5a899175d965e87a077e8db7c0d5beb3f40ab6e45aef550442"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/logotypes/gomazings.png",
+      "BaseSha256": "9b909e682f28cde8ba0d48c0999f326851e2d8f3bc6a37ac75ba376c80ae95bb",
+      "Bytes": 27220,
+      "Sha256": "25ff394397be3d9954a44713147ea7776ca5ac3c8ff7489b410e49c39b784167"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/assets/images/shop/pages/about/gomazing-coin-crop.png",
+      "BaseSha256": "71839710907f5cbe1cd720631f2a763d7feedb8db0c721be81897d0f3f26ab68",
+      "Bytes": 22062,
+      "Sha256": "74ae9d9ef8d201858fd824ebd36e346a8e02347de5792a7acb61e701a306b7e5"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-4Y3ZQK2A.js",
+      "BaseSha256": "2a374603a83ac5046b6a3d38b92fe4fe9d06d0046bb47507dc87f720de5b1c71",
+      "Bytes": 153474,
+      "Sha256": "5e8a8cb56b58db6e1c8401af7732c2e1715e0fa5107d1e86c50650f9943e470a"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-53X7A36I.js",
+      "BaseSha256": "5fae7551e676b8dfd2fb9511efc437747b732771509861f29e223e6e79b44e90",
+      "Bytes": 248054,
+      "Sha256": "546e688616ad1e2ddeebc1e8519a7528053435a104a11850f1839c3227cdd3c5"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-AEDUB4HI.js",
+      "BaseSha256": "a71c92e60ba319dd8bbf2e2583ff2598ea6d32942346eeaf9d32da5353cbe5e4",
+      "Bytes": 270776,
+      "Sha256": "4156d213bc45df5b36011aa3aa0c7d8284bd82e905a849aadbf9966df72f91c4"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-CSY4FUYE.js",
+      "BaseSha256": "d076025f2318b957e32bee4d01c47794d889712bd4defda757ba2d97442ff6b6",
+      "Bytes": 12536,
+      "Sha256": "ca88a01dd3a8d6210b84bc6b0211448c37bc14f68ca6c1d981de6ca03d597627"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-CVAQFK6F.js",
+      "BaseSha256": "7318df0d89a69ffdb89ec60812e9f3fa54ee46f3f2d685a2ccf1f2a7f7397510",
+      "Bytes": 11524,
+      "Sha256": "12d72dc1a9bfb4657a754ae88c4274787f25931ea5ef7ec168d11c81c26f754d"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-DKBTY35Y.js",
+      "BaseSha256": "c68449c6f99a377ecb8dea24600148482d6bd59d9c7918ed3f6322105cdf14b5",
+      "Bytes": 99836,
+      "Sha256": "ce0be83bddb913dab41c77044c38dfc3eb81fa9a35e12e4eda83a79f6365eca9"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-E3LHC7QR.js",
+      "BaseSha256": "5405b1a34ec391c99e8d01f52f0d743209907026d6e3fc6432399da32e72e532",
+      "Bytes": 41241,
+      "Sha256": "d814289b2a1b9f8e65deb8b5aa1bc6435af3c62ed7898b9189a79e35a4e96304"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-FP3IN2PL.js",
+      "BaseSha256": "dada6d38a2da8a574cb96fdef53aa91d7fbb3135db6cfb89a1febced9950cfdf",
+      "Bytes": 72718,
+      "Sha256": "e7d8fe511f38205bb43f273c7501979b37e0a7ccefeb4902af34e77959113f3f"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-GYCHYWWX.js",
+      "BaseSha256": "e39641c18a940b5b5d653e9794e7ff535cb802f4e6717ee755cd2e93743d05ac",
+      "Bytes": 108367,
+      "Sha256": "969560e4b1646cb4dd1dbd48d2524e5989c26b82346d2413e3437af0fc0b7da2"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-HG2DPKVU.js",
+      "BaseSha256": "68b22c7a5feea2ecb5ec5dc90e7665e343d5327e2a940a2e985126cbe416f6fb",
+      "Bytes": 4098,
+      "Sha256": "0ed7e111c4e17fae83741245d2ece13b51e9780b51887ef5d2414ef4487499e9"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-HLE4HAZG.js",
+      "BaseSha256": "3afb58b2bc835ed13b9a667fa6065f17fad0cfa648c5cd24f9a23fe024c64c92",
+      "Bytes": 35264,
+      "Sha256": "7f3107744a167a3cd56cd74acafac605d664f390f4e4cfc950fa75a2245c08ea"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-KKVMYOCO.js",
+      "BaseSha256": "c6cfa21bfb5d5834781d0aa9ebb7932a91f53eb6a8d57c8dceb0e0cabc2b71dd",
+      "Bytes": 130637,
+      "Sha256": "b5459e62bc1b0749332afa4180680d0adc3d6d389ef539cd049b46cbf5ed0ce8"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-MFU5MPXS.js",
+      "BaseSha256": "d9600feb5afcca68607f105de504ed2bb8bcce9796c0847aa242d96efd3fca4f",
+      "Bytes": 57131,
+      "Sha256": "b6dbe34baa5476c8f43b933d5dec83b656ad065e278c3f553c3f84e56544e6fd"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-MLCJZ5DJ.js",
+      "BaseSha256": "6947a8637b9905ad41f96287c39d465307e86a1be04e67000b8bdc17b81c6292",
+      "Bytes": 226472,
+      "Sha256": "c8330d1867a70fea4a450c9734f371520f837519e06b1e33c5d55188e8a8ab55"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-N7ONRHZR.js",
+      "BaseSha256": "d6a64376724c30a224f224042ae3b7e428c9f8ef59936b2cbf5daa2b51724084",
+      "Bytes": 67672,
+      "Sha256": "0abd0da0c504b4ceb5bdf839bea6ab3b2c9a8f321074099062094bab5207d6ee"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-O4SKX52O.js",
+      "BaseSha256": "66f5f6406b0b802f331c50aff8f4e45e261c0224bd37590112dfe675752e00b7",
+      "Bytes": 11203,
+      "Sha256": "087e8df65f82d0544fb787139c2c38d7b12208955e58584471e212c32448a25a"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-TTAFGYVX.js",
+      "BaseSha256": "6b7dc2901fe1caa3f30aea27f60f2d4b49050e1caddf20f5bbc2943c26b992d1",
+      "Bytes": 37578,
+      "Sha256": "798402224bf901e7d0c58752165ec1e62dbe8afe6c067b5a5cc5b7e983f111af"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/chunk-XDC7EZNP.js",
+      "BaseSha256": "4b64de8671a176c78aec40bcd761f003743d8bdcdbcbb18f68d2df54a2379b4d",
+      "Bytes": 40066,
+      "Sha256": "57f5b5e9b38482ee2fa2e755e7e3f2909899a8c859277098b59f56853bdee80a"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/gomazing-brand.js",
+      "BaseSha256": "20af0767a4fd2804a9fc1d82ee2e2fee4ca4d71325ef5a867dc57e21fdc7ccb6",
+      "Bytes": 3740,
+      "Sha256": "19e69760f18bc5067e65a272f8ceff452b113ec95705210debf5376f29f58385"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/gomazing-ui.js",
+      "BaseSha256": "58221fd98fede1442ea220dbeec85743993d74c9c1446d678824bebcbcbc0629",
+      "Bytes": 16662,
+      "Sha256": "cb26b51d1a223d172e1cd27ef44271cf616b0770ae16ffb7173a54794fe6c294"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/index.html",
+      "BaseSha256": "5de48f86a91b3e92b33757a5a05e683f2a8b9cb4db94dc6a5439fb17f1aa78f7",
+      "Bytes": 1597249,
+      "Sha256": "21d892d53493d5f3ed3c2c4585ed6218293e1e98170261ffb8b86dfa6ebb041d"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/main-EX3E2DWW.js",
+      "BaseSha256": "af363195aaf8fb9565a928ea058e04c8b641acc92188a56957eccd67dea7fc2b",
+      "Bytes": 1392089,
+      "Sha256": "d436fb9de6da81e4589662635310eb7bf5bc63eb47348751bb867129b9fa3091"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/notary/chunk-4E2DGZ25.js",
+      "BaseSha256": "dd34e620fe507cdf6fcf6d92d19f98b791ec6f06e534ee549cda056ac8d173d0",
+      "Bytes": 90129,
+      "Sha256": "5f1aac863843ddc9c5abd2bb5e7a3d9aea0cf3f1c30868be7080ea3d330ec31b"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/notary/chunk-5HWXSFGU.js",
+      "BaseSha256": "7bfac2e09583d2dd1574675383132a271b099ea5ab0474ee68b219a59a57e6f4",
+      "Bytes": 194523,
+      "Sha256": "223057122ad22831884223554394256f41418a3b3acde39519f51e45377aa60a"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/notary/chunk-5HYON4RE.js",
+      "BaseSha256": "62ffa42255e278b8e2991c42cc373a9d64f67d7f77b612fc8ccd8f976da60175",
+      "Bytes": 29872,
+      "Sha256": "e2f03424a4b679af5f9bade44763f78cea572e05418e70841bc91ef95cfde810"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/notary/chunk-5QOCR66Q.js",
+      "BaseSha256": "9c0b3f511f5c15873e862d551a480ba8cd3f5b4e9e7d1610a9e6b2a24549685e",
+      "Bytes": 12858,
+      "Sha256": "c55701418be0da5bf3d31a3316d19706df6232d55a9a58926c333e396e1bf7d0"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/notary/chunk-HLE4HAZG.js",
+      "BaseSha256": "97cf7541b0b6bc8441e045770dc795c418ada3205f891de24b92699bb3d66f90",
+      "Bytes": 23835,
+      "Sha256": "ad32228d5d20dbb6d9b50c9db31f32931971546d5eb030a2a14bc56197d4659b"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/notary/chunk-MUVTN2IS.js",
+      "BaseSha256": "f884ab51296ce3af76bc88aa4603efd2da6d7b97cf6e4edd7ed1210c480dd9da",
+      "Bytes": 112992,
+      "Sha256": "95a4c3070906cd7753d3535ebf2f27bbf9a0599efbaaf180d8e10484f198854c"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/notary/index.html",
+      "BaseSha256": "6d1bd4eaac32ea516693dfec49d119b142420635fcca888b3bea75c5ab818ebf",
+      "Bytes": 582,
+      "Sha256": "193ee2f4a31b36e1086fe7b15152216bff6b7cb725c1280ca082a10f7e63ddc4"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmaz/notary/main-NM3ELTV5.js",
+      "BaseSha256": "55f0b58af935062e82f76ef94da27398c8e04289c72f69ed4a67522cd09e4b71",
+      "Bytes": 1150425,
+      "Sha256": "c8eb945c720768618fe8ea1ff95f004cad77a3c0bd8dc3b718021ecbf33f9859"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/backgrounds/gomazing-mask.svg",
+      "BaseSha256": "d19cdfebce705e8e3a02b241deab1d87b6bbb57f08e3675b3f5a51a22faf74fa",
+      "Bytes": 631,
+      "Sha256": "673753483138f596f2210157d4b455fd77f38dd5bf01c509c6e211d4311f7aa0"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/backgrounds/gomazing-online.svg",
+      "BaseSha256": "ac81cd41c65acd713511a327ea4dd87b9221c1d4d1b12e8f737b22d506001fe6",
+      "Bytes": 380,
+      "Sha256": "b6501806b4d4a1142998204c156a496e3fe58ab8ea62bcda868f0c706c1a4beb"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/balance-currencies/gomazing-crop.png",
+      "BaseSha256": "8be19b5dbc3884287bffe9c0afe998dcc063b9dd19365cf4906146b5a2792f40",
+      "Bytes": 15770,
+      "Sha256": "0eb5d69b7df11071fc733f7e32cb62236f44fe07094a32aac767df00ed1fe3e6"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/balance-currencies/gomazing.png",
+      "BaseSha256": "6d194730c9d7fae7d14cc023b439808a1f7fdb683347cb7421c54562f098fe17",
+      "Bytes": 1428,
+      "Sha256": "44b726ed585fdea015eaf856647e9e5477a5e837f9fb533b927f619655897791"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/brand/about-banner.svg",
+      "BaseSha256": "18019ae2931f7a572527f36e9f2ba6dea97c6604d1807fb52595c130109336e2",
+      "Bytes": 939591,
+      "Sha256": "3b32768ede3e064d26d9e1424ca3d377383240e580e20b32461657ed9b70de96"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/brand/case-1.svg",
+      "BaseSha256": "4b0a1439256e7ddaf600e26a9ec9a9ec863dce9b7cb0aa60a8c8ca48bcef848c",
+      "Bytes": 1227,
+      "Sha256": "8d6461a73da220a5f5d60916675259b607f903e61e46e44b5f2a18d393ebe01a"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/brand/case-2.svg",
+      "BaseSha256": "4b80dff8abda4e8df10d46a2d3ef8dc5072dec29c4143449c3db71efb53d33ee",
+      "Bytes": 1229,
+      "Sha256": "6558c3af7f08704b7a291342dd992c94e4478f630682c58f5855f5ff49572d55"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/brand/catalog-plate.svg",
+      "BaseSha256": "5bb1090af95ab1e7ad6d2c39755e55fad1a5e33446f565fefd75afe936bd88e1",
+      "Bytes": 687,
+      "Sha256": "2a79970c264e448ea5ce4d9a5a6ffffeeb868a93d4af6244509166083c6244a0"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/brand/g-light.svg",
+      "BaseSha256": "b2ab3c90ed5dfe377cb77b99a7e041cd1ee79a9901d5794334f3fca1f7934ede",
+      "Bytes": 204,
+      "Sha256": "24c8b6813425c6114e25f51881f83f90e056b4d0f7353fccf37a8bd7a18853bf"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/brand/gomazing-moon.png",
+      "BaseSha256": "6c9f3a4f0e202615513d0cef324ea7721c80f22ef28f9d24ffbc268713cd5c2a",
+      "Bytes": 56207,
+      "Sha256": "c412574788d2f558fe03e534b25257b4f410e30d846facb0f55db7af91ed618c"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/brand/gomazing-moon.svg",
+      "BaseSha256": "4a041fc473cb70959cd6dda72c2bdd6201205e8c180ca051b9dc6fcadf00afe9",
+      "Bytes": 416,
+      "Sha256": "bf4f2c8d4d1f716ddebc5f3cab79724772f48771d2e2781f4e14cc07ad07b3b4"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/cases/headers/case--gomazing-1.png",
+      "BaseSha256": "d70f96bb9495b12f14737c04a535e351103a4735d8e12d48c2f5a0f1908a7a3e",
+      "Bytes": 8773,
+      "Sha256": "cf66a061cd727d4ce05fdfd2233003417f65231e90ba164bb38d92db4fe6fe66"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/cases/headers/case--gomazing-2.png",
+      "BaseSha256": "7d13e3de2b73161bb6fd2ea97883a9fd2f861abe655ddef0f5004362924b1345",
+      "Bytes": 7767,
+      "Sha256": "ff35f748d2515a5c27e1ed62256c0e6302c344be58110400c7d3c155a3f7e256"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/casino/slot-machine/gomazing-jackpot-banner.png",
+      "BaseSha256": "71c37ca54560ccd97ee2e71ddc02a336747a597ddcb6b4aed43ff9922ab38885",
+      "Bytes": 191063,
+      "Sha256": "19192f63549aced64f69eeefd33ba2662eda8c755e217395b7448499c0bdd449"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/icons/backpack-gomazing.svg",
+      "BaseSha256": "fedb65be1c04cc02a251db643efc914c13d71e295cda60dcae137ce2bb5879e4",
+      "Bytes": 1124,
+      "Sha256": "95d95ebaa78251a75fd6a2e2f0086d572f08b04e277e4cf2c6bd5ab4e1562c4c"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/icons/gomazing-coin--white.png",
+      "BaseSha256": "1ea12bc7d7adf4a9d6b58acabce9fd4bc200398e83e4c99dfdc3ea19a0d52624",
+      "Bytes": 8161,
+      "Sha256": "c9909d44c38143b72809c8c444b7a7243a5bbe2b4ad7a235050d905b08638fee"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/icons/gomazing-coin--yellow.png",
+      "BaseSha256": "ad1234d39124ca7d0c281b55609b612031028e6333238935f49425273d4e5169",
+      "Bytes": 9319,
+      "Sha256": "2a8e7f16c703c695e7cafe7ae0a8e2a7214f6ec53b770dffa8f6d5a11edfd5d3"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/inventory/items/case-gomazing-1.png",
+      "BaseSha256": "f6fcf5e2d38aa1df7d74021ad15037fb7c5e8b40e3e0007305479e0050464b9a",
+      "Bytes": 85717,
+      "Sha256": "eaeb2f56200aad74c93c41539ae3e8143678c45e1ff3a4d126ecd0b1c3280492"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/inventory/items/case-gomazing-2.png",
+      "BaseSha256": "d83d94e7448b33999c5fc14052a3dd02d9fbbea433a683436abf88499515cbbc",
+      "Bytes": 85079,
+      "Sha256": "824176761eaed30192d436f63241168eaa8d1a1b1acea12ca2a308a6d1f2d8c5"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/inventory/items/gomazing-coin.png",
+      "BaseSha256": "c61d187d3b16f89baa74beb68176bea0d3f3f52ca950160448eda2ecaf7fefc0",
+      "Bytes": 81245,
+      "Sha256": "d5d3092ae9a43597cdde61be28b6aaf6dba22bcec6517d00f2669ab352fcf801"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/inventory/items/multitool.png",
+      "BaseSha256": "e60439a9e2cd4454d8d57c2504d3411f7a77aaa302ec76ef199e0c102d050909",
+      "Bytes": 155973,
+      "Sha256": "c6e5e15aa81e85e55fd742776afe83d0013c0342ebd801a562fa32b01ca018e9"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/logotypes/gomazing-online.svg",
+      "BaseSha256": "266d055b4d9ef4f731379eb60e8ac12242ff587f680637a31befc951a57f0c24",
+      "Bytes": 380,
+      "Sha256": "aaf7b3611cf45c5a899175d965e87a077e8db7c0d5beb3f40ab6e45aef550442"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/logotypes/gomazings.png",
+      "BaseSha256": "9b909e682f28cde8ba0d48c0999f326851e2d8f3bc6a37ac75ba376c80ae95bb",
+      "Bytes": 27220,
+      "Sha256": "25ff394397be3d9954a44713147ea7776ca5ac3c8ff7489b410e49c39b784167"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/assets/images/shop/pages/about/gomazing-coin-crop.png",
+      "BaseSha256": "71839710907f5cbe1cd720631f2a763d7feedb8db0c721be81897d0f3f26ab68",
+      "Bytes": 22062,
+      "Sha256": "74ae9d9ef8d201858fd824ebd36e346a8e02347de5792a7acb61e701a306b7e5"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-4Y3ZQK2A.js",
+      "BaseSha256": "2a374603a83ac5046b6a3d38b92fe4fe9d06d0046bb47507dc87f720de5b1c71",
+      "Bytes": 153474,
+      "Sha256": "5e8a8cb56b58db6e1c8401af7732c2e1715e0fa5107d1e86c50650f9943e470a"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-53X7A36I.js",
+      "BaseSha256": "5fae7551e676b8dfd2fb9511efc437747b732771509861f29e223e6e79b44e90",
+      "Bytes": 248054,
+      "Sha256": "546e688616ad1e2ddeebc1e8519a7528053435a104a11850f1839c3227cdd3c5"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-AEDUB4HI.js",
+      "BaseSha256": "a71c92e60ba319dd8bbf2e2583ff2598ea6d32942346eeaf9d32da5353cbe5e4",
+      "Bytes": 270776,
+      "Sha256": "4156d213bc45df5b36011aa3aa0c7d8284bd82e905a849aadbf9966df72f91c4"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-CSY4FUYE.js",
+      "BaseSha256": "d076025f2318b957e32bee4d01c47794d889712bd4defda757ba2d97442ff6b6",
+      "Bytes": 12536,
+      "Sha256": "ca88a01dd3a8d6210b84bc6b0211448c37bc14f68ca6c1d981de6ca03d597627"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-CVAQFK6F.js",
+      "BaseSha256": "7318df0d89a69ffdb89ec60812e9f3fa54ee46f3f2d685a2ccf1f2a7f7397510",
+      "Bytes": 11524,
+      "Sha256": "12d72dc1a9bfb4657a754ae88c4274787f25931ea5ef7ec168d11c81c26f754d"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-DKBTY35Y.js",
+      "BaseSha256": "c68449c6f99a377ecb8dea24600148482d6bd59d9c7918ed3f6322105cdf14b5",
+      "Bytes": 99836,
+      "Sha256": "ce0be83bddb913dab41c77044c38dfc3eb81fa9a35e12e4eda83a79f6365eca9"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-E3LHC7QR.js",
+      "BaseSha256": "5405b1a34ec391c99e8d01f52f0d743209907026d6e3fc6432399da32e72e532",
+      "Bytes": 41241,
+      "Sha256": "d814289b2a1b9f8e65deb8b5aa1bc6435af3c62ed7898b9189a79e35a4e96304"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-FP3IN2PL.js",
+      "BaseSha256": "dada6d38a2da8a574cb96fdef53aa91d7fbb3135db6cfb89a1febced9950cfdf",
+      "Bytes": 72718,
+      "Sha256": "e7d8fe511f38205bb43f273c7501979b37e0a7ccefeb4902af34e77959113f3f"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-GYCHYWWX.js",
+      "BaseSha256": "e39641c18a940b5b5d653e9794e7ff535cb802f4e6717ee755cd2e93743d05ac",
+      "Bytes": 108367,
+      "Sha256": "969560e4b1646cb4dd1dbd48d2524e5989c26b82346d2413e3437af0fc0b7da2"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-HG2DPKVU.js",
+      "BaseSha256": "68b22c7a5feea2ecb5ec5dc90e7665e343d5327e2a940a2e985126cbe416f6fb",
+      "Bytes": 4098,
+      "Sha256": "0ed7e111c4e17fae83741245d2ece13b51e9780b51887ef5d2414ef4487499e9"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-HLE4HAZG.js",
+      "BaseSha256": "3afb58b2bc835ed13b9a667fa6065f17fad0cfa648c5cd24f9a23fe024c64c92",
+      "Bytes": 35264,
+      "Sha256": "7f3107744a167a3cd56cd74acafac605d664f390f4e4cfc950fa75a2245c08ea"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-KKVMYOCO.js",
+      "BaseSha256": "c6cfa21bfb5d5834781d0aa9ebb7932a91f53eb6a8d57c8dceb0e0cabc2b71dd",
+      "Bytes": 130637,
+      "Sha256": "b5459e62bc1b0749332afa4180680d0adc3d6d389ef539cd049b46cbf5ed0ce8"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-MFU5MPXS.js",
+      "BaseSha256": "d9600feb5afcca68607f105de504ed2bb8bcce9796c0847aa242d96efd3fca4f",
+      "Bytes": 57131,
+      "Sha256": "b6dbe34baa5476c8f43b933d5dec83b656ad065e278c3f553c3f84e56544e6fd"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-MLCJZ5DJ.js",
+      "BaseSha256": "6947a8637b9905ad41f96287c39d465307e86a1be04e67000b8bdc17b81c6292",
+      "Bytes": 226472,
+      "Sha256": "c8330d1867a70fea4a450c9734f371520f837519e06b1e33c5d55188e8a8ab55"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-N7ONRHZR.js",
+      "BaseSha256": "d6a64376724c30a224f224042ae3b7e428c9f8ef59936b2cbf5daa2b51724084",
+      "Bytes": 67672,
+      "Sha256": "0abd0da0c504b4ceb5bdf839bea6ab3b2c9a8f321074099062094bab5207d6ee"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-O4SKX52O.js",
+      "BaseSha256": "66f5f6406b0b802f331c50aff8f4e45e261c0224bd37590112dfe675752e00b7",
+      "Bytes": 11203,
+      "Sha256": "087e8df65f82d0544fb787139c2c38d7b12208955e58584471e212c32448a25a"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-TTAFGYVX.js",
+      "BaseSha256": "6b7dc2901fe1caa3f30aea27f60f2d4b49050e1caddf20f5bbc2943c26b992d1",
+      "Bytes": 37578,
+      "Sha256": "798402224bf901e7d0c58752165ec1e62dbe8afe6c067b5a5cc5b7e983f111af"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/chunk-XDC7EZNP.js",
+      "BaseSha256": "4b64de8671a176c78aec40bcd761f003743d8bdcdbcbb18f68d2df54a2379b4d",
+      "Bytes": 40066,
+      "Sha256": "57f5b5e9b38482ee2fa2e755e7e3f2909899a8c859277098b59f56853bdee80a"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/gomazing-brand.js",
+      "BaseSha256": "20af0767a4fd2804a9fc1d82ee2e2fee4ca4d71325ef5a867dc57e21fdc7ccb6",
+      "Bytes": 3740,
+      "Sha256": "19e69760f18bc5067e65a272f8ceff452b113ec95705210debf5376f29f58385"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/gomazing-ui.js",
+      "BaseSha256": "58221fd98fede1442ea220dbeec85743993d74c9c1446d678824bebcbcbc0629",
+      "Bytes": 16662,
+      "Sha256": "cb26b51d1a223d172e1cd27ef44271cf616b0770ae16ffb7173a54794fe6c294"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/index.html",
+      "BaseSha256": "190c85745f158642e21b3fac69ef8930a51a6ef423a680ba4986b0341db54fa9",
+      "Bytes": 1597200,
+      "Sha256": "a1386894bedbc4d5d0a1fd218e6c0714fa85747ebb1bce3e426e787f0fbcb8ed"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/main-EX3E2DWW.js",
+      "BaseSha256": "af363195aaf8fb9565a928ea058e04c8b641acc92188a56957eccd67dea7fc2b",
+      "Bytes": 1392089,
+      "Sha256": "d436fb9de6da81e4589662635310eb7bf5bc63eb47348751bb867129b9fa3091"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/notary/chunk-4E2DGZ25.js",
+      "BaseSha256": "dd34e620fe507cdf6fcf6d92d19f98b791ec6f06e534ee549cda056ac8d173d0",
+      "Bytes": 90129,
+      "Sha256": "5f1aac863843ddc9c5abd2bb5e7a3d9aea0cf3f1c30868be7080ea3d330ec31b"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/notary/chunk-5HWXSFGU.js",
+      "BaseSha256": "7bfac2e09583d2dd1574675383132a271b099ea5ab0474ee68b219a59a57e6f4",
+      "Bytes": 194523,
+      "Sha256": "223057122ad22831884223554394256f41418a3b3acde39519f51e45377aa60a"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/notary/chunk-5HYON4RE.js",
+      "BaseSha256": "62ffa42255e278b8e2991c42cc373a9d64f67d7f77b612fc8ccd8f976da60175",
+      "Bytes": 29872,
+      "Sha256": "e2f03424a4b679af5f9bade44763f78cea572e05418e70841bc91ef95cfde810"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/notary/chunk-5QOCR66Q.js",
+      "BaseSha256": "9c0b3f511f5c15873e862d551a480ba8cd3f5b4e9e7d1610a9e6b2a24549685e",
+      "Bytes": 12858,
+      "Sha256": "c55701418be0da5bf3d31a3316d19706df6232d55a9a58926c333e396e1bf7d0"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/notary/chunk-HLE4HAZG.js",
+      "BaseSha256": "97cf7541b0b6bc8441e045770dc795c418ada3205f891de24b92699bb3d66f90",
+      "Bytes": 23835,
+      "Sha256": "ad32228d5d20dbb6d9b50c9db31f32931971546d5eb030a2a14bc56197d4659b"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/notary/chunk-MUVTN2IS.js",
+      "BaseSha256": "f884ab51296ce3af76bc88aa4603efd2da6d7b97cf6e4edd7ed1210c480dd9da",
+      "Bytes": 112992,
+      "Sha256": "95a4c3070906cd7753d3535ebf2f27bbf9a0599efbaaf180d8e10484f198854c"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/notary/index.html",
+      "BaseSha256": "6d1bd4eaac32ea516693dfec49d119b142420635fcca888b3bea75c5ab818ebf",
+      "Bytes": 582,
+      "Sha256": "193ee2f4a31b36e1086fe7b15152216bff6b7cb725c1280ca082a10f7e63ddc4"
+    },
+    {
+      "Path": "gomazing_cef/sites/gmui/notary/main-NM3ELTV5.js",
+      "BaseSha256": "55f0b58af935062e82f76ef94da27398c8e04289c72f69ed4a67522cd09e4b71",
+      "Bytes": 1150425,
+      "Sha256": "c8eb945c720768618fe8ea1ff95f004cad77a3c0bd8dc3b718021ecbf33f9859"
+    }
+  ]
+}
