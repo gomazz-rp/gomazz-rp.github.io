@@ -1,4 +1,5 @@
-0.2.3
-8.2
-https://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/launcher-0.2.3/Sergevsk-Online.exe
-https://raw.githubusercontent.com/gomazz-rp/gomazz-rp.github.io/main/game-8.2.json
+0.2.4
+8.3
+https://github.com/gomazz-rp/gomazz-rp.github.io/releases/download/launcher-0.2.4/Sergevsk-Online.exe
+https://raw.githubusercontent.com/gomazz-rp/gomazz-rp.github.io/main/game-8.3.json
+9a55b35a768d087eadedc633d9590e32280103ea65c25fe7b30484a2484996c0
