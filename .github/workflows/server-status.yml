@@ -1,0 +1,45 @@
+name: Game server online
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/server-status.yml
+      - Launcher/server.json
+      - web-tools/query-server-status.py
+  schedule:
+    - cron: '2-57/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: game-server-online
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+      - name: Query the game server
+        run: python3 web-tools/query-server-status.py Launcher/server.json > "$RUNNER_TEMP/sergevsk-status.json"
+      - name: Publish the latest count
+        run: |
+          status_ref=refs/heads/server-status
+          if git ls-remote --exit-code origin "$status_ref" > /dev/null; then
+            git fetch --no-tags --depth=1 origin "$status_ref"
+            git switch --detach FETCH_HEAD
+          else
+            result=$?
+            if [ "$result" -ne 2 ]; then exit "$result"; fi
+            git switch --orphan server-status
+          fi
+          cp "$RUNNER_TEMP/sergevsk-status.json" status.json
+          git add -- status.json
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -m 'Update game server status'
+          git push origin "HEAD:$status_ref"
